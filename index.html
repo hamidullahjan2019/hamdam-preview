@@ -523,6 +523,8 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       adminReports: function () { return Promise.resolve({ reports: [] }); },
       adminResolve: function () { return Promise.resolve({ ok: true }); },
       adminBan: function () { return Promise.resolve({ ok: true }); },
+      adminNotes: function () { return Promise.resolve({ notes: [] }); },
+      adminNotesRead: function () { return Promise.resolve({ ok: true }); },
       logout: function () { return Promise.resolve(); },
       deleteAccount: function () { return Promise.resolve(); }
     };
@@ -649,6 +651,8 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       adminReports: function () { return req('GET', '/admin/panel/reports'); },
       adminResolve: function (id) { return req('POST', '/admin/panel/report/resolve', { id: id }); },
       adminBan: function (id) { return req('POST', '/admin/panel/ban', { id: id }); },
+      adminNotes: function () { return req('GET', '/admin/panel/notes'); },
+      adminNotesRead: function () { return req('POST', '/admin/panel/notes/read', {}); },
       checkout: function () { return req('POST', '/checkout', {}); },
       boost: function () { return req('POST', '/boost', {}); },
       logout: function () { return req('POST', '/logout', {}).catch(function () {}).then(function () { token = null; lsDel('hamdam-token'); if (timer) { clearInterval(timer); timer = null; } }); },
@@ -1812,6 +1816,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
   }
   function notifsSheet() {
     S.notifs.forEach(function (n) { n.read = true; });
+    if (S.admin && API.adminNotesRead && S.notifs.some(function (n) { return n.nid; })) API.adminNotesRead().catch(function () {});
     var list = S.notifs.slice().reverse();
     sheet('<h3>Notifications</h3>' + (list.length ? list.map(function (n) { var na = (n.id && n.act) ? ' data-act="notifopen" data-id="' + n.id + '" data-v="' + n.act + '" style="cursor:pointer"' : ''; return '<div class="ntfrow"' + na + '><div>' + ic(n.ic || 'heart') + '</div><div><b>' + esc(n.text) + '</b><br><small>' + new Date(n.t).toLocaleString() + '</small></div></div>'; }).join('') : '<p class="demo-note">No notifications yet.</p>') + '<button class="btn block" style="margin-top:12px" data-act="closesheet">Got it</button>');
     render();
@@ -1994,6 +1999,10 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
         me.ver = e.status === 'approved' ? 2 : e.status === 'pending' ? 1 : 0; saveMe();
         if (e.status === 'approved') toast('Profile verified ✓'); else if (e.status === 'rejected') toast('Verification rejected. Try again.');
         render(); break;
+      case 'admin_note':
+        pushNotif(e.text || 'New admin note', 'shield', e.userId || 0, 'admin');
+        if (e.id) { var _an = S.notifs[0]; if (_an) _an.nid = e.id; }
+        render(); break;
       case 'call': onCallEvent(e); break;
     }
   }
@@ -2164,7 +2173,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
         if (me.lang === 'en') LANG = 'en';
       }
       if (!me.done) { renderOnb(); return; }
-      return refreshData().then(function () { render(); goldReturn(); if (me.goldUntil && me.goldUntil <= Date.now() && !me.gold) { var gk = 'hamdam-gold-ended:' + me.goldUntil; if (!lsGet(gk)) { lsSet(gk, '1'); setTimeout(function () { toast('Your Gold has ended. Get Gold again to keep your benefits.'); }, 1200); } } if (!API.demo) API.adminCheck().then(function (r) { S.admin = !!(r && r.admin); render(); }).catch(function () {}); });
+      return refreshData().then(function () { render(); goldReturn(); if (me.goldUntil && me.goldUntil <= Date.now() && !me.gold) { var gk = 'hamdam-gold-ended:' + me.goldUntil; if (!lsGet(gk)) { lsSet(gk, '1'); setTimeout(function () { toast('Your Gold has ended. Get Gold again to keep your benefits.'); }, 1200); } } if (!API.demo) API.adminCheck().then(function (r) { S.admin = !!(r && r.admin); if (S.admin && API.adminNotes) API.adminNotes().then(function (nr) { (nr.notes || []).forEach(function (n) { if (!S.notifs.some(function (x) { return x.nid === n.id; })) { pushNotif(n.text, 'shield', n.userId || 0, 'admin'); var _cn = S.notifs[0]; if (_cn) _cn.nid = n.id; } }); render(); }).catch(function () {}); render(); }).catch(function () {}); });
     }).catch(function (e) {
       if (e && (e.status === 401 || e.code === 'unauthorized')) { renderAuth(); return; }
       bootTries++;
@@ -2228,7 +2237,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       case 'goldon': if (me.gold) { closeSheet(); break; } startGold(function () { closeSheet(); render(); }); break;
       case 'boost': if (me.boostUntil && me.boostUntil > Date.now()) { toast('Already boosted — ' + boostLeftTxt(me.boostUntil) + ' left'); break; } API.boost().then(function (r) { if (r && r.until) { me.boostUntil = r.until; if (r.nextAt) me.boostLastAt = r.nextAt - 7 * 86400000; saveMe(); } if (r && r.active) { toast('Already boosted — ' + boostLeftTxt(r.until) + ' left'); } else { toast('Boosted for 24 hours ✓'); } render(); }).catch(function (e) { if (e && e.code === 'boost_cooldown' && e.nextAt) toast('Next free Boost: ' + new Date(e.nextAt).toLocaleDateString()); else toast(errText(e)); }); break;
       case 'mchat': chatOpen(id); break;
-      case 'notifopen': closeSheet(); if (!byId(id) || (v !== 'open' && !S.matches[id])) { toast('That chat is no longer available.'); break; } if (v === 'open') openProfile(id); else chatOpen(id); break;
+      case 'notifopen': closeSheet(); if (v === 'admin') { adminSheet(); break; } if (!byId(id) || (v !== 'open' && !S.matches[id])) { toast('That chat is no longer available.'); break; } if (v === 'open') openProfile(id); else chatOpen(id); break;
       case 'mclose': var mm = app.querySelector('.match'); if (mm) mm.remove(); break;
       case 'chatclose': chatClose(); break;
       case 'notifs': notifsSheet(); break;
