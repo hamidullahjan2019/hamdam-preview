@@ -951,6 +951,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
   function likesYouList() { var want = me.g === 'm' ? 'f' : 'm'; return P.filter(function (p) { return p.g === want && S.likedMe[p.id] && !S.acted[p.id] && !S.blocked[p.id]; }); }
   var scrollKeep = {};
   function render() {
+    applyTheme(); // keep the page on me.theme after boot restores it from the server
     if (!me.done) { renderOnb(); return; }
     var keep = app.querySelector('.layer'), sh = app.querySelector('.sheet'), mt = app.querySelector('.match');
     var scOld = app.querySelector('.scroll');
