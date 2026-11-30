@@ -551,13 +551,13 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
        the bucket has not been created yet). Voice intros go to the hamdam-voice bucket first, then fall back to /media. */
     var storageCfg = null;
     function uploadVideoToStorage(file) {       return storageConfig().then(function (cfg) {         if (!cfg.storageConfigured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.reject(new Error('storage_not_configured'));         var bucket = cfg.videoBucket || 'hamdam-videos';         var ext = (file.name || '').split('.').pop().toLowerCase(); if (['mp4', 'mov', 'webm'].indexOf(ext) < 0) ext = 'mp4';         var name = 'verifyvideo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;         var base = String(cfg.supabaseUrl).replace(/\/$/, '');         return fetch(base + '/storage/v1/object/' + bucket + '/' + name, {           method: 'PUT', headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'Content-Type': file.type || 'video/mp4' }, body: file         }).then(function (r) {           if (!r.ok) throw new Error('storage_upload_failed');           return base + '/storage/v1/object/public/' + bucket + '/' + name;         });       });     }
-    function uploadAudioToStorage(dataUrl) {
+    function uploadAudioToStorage(dataUrl, prefix) {
       return storageConfig().then(function (cfg) {
         if (!cfg.storageConfigured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.reject(new Error('storage_not_configured'));
         var blob = dataUrlToBlob(dataUrl);
         if (!blob || blob.type.indexOf('audio/') !== 0) return Promise.reject(new Error('bad_media'));
         var ext = blob.type === 'audio/ogg' ? 'ogg' : blob.type === 'audio/mp4' ? 'm4a' : blob.type === 'audio/mpeg' ? 'mp3' : blob.type === 'audio/wav' ? 'wav' : 'webm';
-        var name = 'voiceintro-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;
+        var name = (prefix || 'voiceintro-') + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;
         var base = String(cfg.supabaseUrl).replace(/\/$/, '');
         var bucket = cfg.voiceBucket || 'hamdam-voice';
         return fetch(base + '/storage/v1/object/' + bucket + '/' + name, {
@@ -631,11 +631,13 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       uploadVideoToStorage: uploadVideoToStorage,
       media: function (dataUrl) { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); },
       voiceIntroUpload: function (dataUrl) { return uploadAudioToStorage(dataUrl).catch(function () { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); }); },
+      chatAudio: function (dataUrl) { return uploadAudioToStorage(dataUrl, 'voicemsg-').catch(function () { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); }); },
       voiceIntro: function (url, dur) { return req('POST', '/voice-intro', { url: url, dur: dur }); },
       chatPhoto: function (dataUrl) { return uploadToStorage(dataUrl, 'chat').catch(function () { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); }); },
       send: function (id, body) { var b = {}; for (var k in body) b[k] = body[k]; b.to = id; return req('POST', '/messages', b).then(function (r) { var out = r.msg || {}; if (r && r.held) out.held = r.held; return out; }); },
       markRead: function (id) { return req('POST', '/matches/' + id + '/read', {}); },
       typing: function (id) { return req('POST', '/typing', { to: id }); },
+      recording: function (id) { return req('POST', '/recording', { to: id }); },
       callSignal: function (id, kind, payload) { return req('POST', '/call/signal', { to: id, kind: kind, payload: payload }); },
       unmatch: function (id) { return req('POST', '/unmatch', { id: id }); },
       block: function (id) { return req('POST', '/block', { id: id }); },
@@ -705,7 +707,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
   function agoTxt(t) { if (!t) return ''; var d = Math.max(0, Date.now() - t), h = Math.floor(d / 3600000); if (h < 1) return 'Just now'; if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago'); var dd = Math.floor(h / 24); return dd + (dd === 1 ? ' day ago' : ' days ago'); }
   function boostLeftTxt(until) { var ms = (until || 0) - Date.now(); if (ms <= 0) return ''; var h = Math.floor(ms / 3600000), m = Math.round((ms % 3600000) / 60000); return (h ? h + 'h ' : '') + m + 'm'; }
   function activeTravel() { var t = me.travel; return (t && t.until && t.until > Date.now()) ? t : null; }
-  function activeLbl(p) { if (p.seen) { if (Date.now() - p.seen < 86400000) return '● Active today'; return 'Active ' + agoTxt(p.seen); } if (p.online) return '● Active today'; return ''; }
+  function activeLbl(p) { if (!p) return ''; if (p.online || (p.seen && Date.now() - p.seen < 120000)) return '<span style="color:var(--ok)">● Online</span>'; if (!p.seen) return ''; var d = new Date(p.seen), hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); if (d.toDateString() === new Date().toDateString()) return 'Last seen ' + hh; var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return 'Last seen ' + d.getDate() + ' ' + MON[d.getMonth()] + ', ' + hh; }
 
   var CITIES = ['Kabul', 'Herat', 'Mazar-i-Sharif', 'Kandahar', 'Jalalabad', 'Dubai', 'Toronto', 'Peshawar'];
   var COUNTRIES = ['Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Antigua and Barbuda', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas', 'Bahrain', 'Bangladesh', 'Barbados', 'Belarus', 'Belgium', 'Belize', 'Benin', 'Bhutan', 'Bolivia', 'Bosnia and Herzegovina', 'Botswana', 'Brazil', 'Brunei', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cambodia', 'Cameroon', 'Canada', 'Cape Verde', 'Central African Republic', 'Chad', 'Chile', 'China', 'Colombia', 'Comoros', 'Congo', 'Costa Rica', 'Croatia', 'Cuba', 'Cyprus', 'Czech Republic', 'Denmark', 'Djibouti', 'Dominica', 'Dominican Republic', 'Ecuador', 'Egypt', 'El Salvador', 'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini', 'Ethiopia', 'Fiji', 'Finland', 'France', 'Gabon', 'Gambia', 'Georgia', 'Germany', 'Ghana', 'Greece', 'Grenada', 'Guatemala', 'Guinea', 'Guinea-Bissau', 'Guyana', 'Haiti', 'Honduras', 'Hungary', 'Iceland', 'India', 'Indonesia', 'Iran', 'Iraq', 'Ireland', 'Israel', 'Italy', 'Ivory Coast', 'Jamaica', 'Japan', 'Jordan', 'Kazakhstan', 'Kenya', 'Kiribati', 'Kuwait', 'Kyrgyzstan', 'Laos', 'Latvia', 'Lebanon', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein', 'Lithuania', 'Luxembourg', 'Madagascar', 'Malawi', 'Malaysia', 'Maldives', 'Mali', 'Malta', 'Marshall Islands', 'Mauritania', 'Mauritius', 'Mexico', 'Micronesia', 'Moldova', 'Monaco', 'Mongolia', 'Montenegro', 'Morocco', 'Mozambique', 'Myanmar', 'Namibia', 'Nauru', 'Nepal', 'Netherlands', 'New Zealand', 'Nicaragua', 'Niger', 'Nigeria', 'North Korea', 'North Macedonia', 'Norway', 'Oman', 'Pakistan', 'Palau', 'Palestine', 'Panama', 'Papua New Guinea', 'Paraguay', 'Peru', 'Philippines', 'Poland', 'Portugal', 'Qatar', 'Romania', 'Russia', 'Rwanda', 'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 'Samoa', 'San Marino', 'Sao Tome and Principe', 'Saudi Arabia', 'Senegal', 'Serbia', 'Seychelles', 'Sierra Leone', 'Singapore', 'Slovakia', 'Slovenia', 'Solomon Islands', 'Somalia', 'South Africa', 'South Korea', 'South Sudan', 'Spain', 'Sri Lanka', 'Sudan', 'Suriname', 'Sweden', 'Switzerland', 'Syria', 'Taiwan', 'Tajikistan', 'Tanzania', 'Thailand', 'Timor-Leste', 'Togo', 'Tonga', 'Trinidad and Tobago', 'Tunisia', 'Turkey', 'Turkmenistan', 'Tuvalu', 'Uganda', 'Ukraine', 'United Arab Emirates', 'United Kingdom', 'United States', 'Uruguay', 'Uzbekistan', 'Vanuatu', 'Vatican City', 'Venezuela', 'Vietnam', 'Yemen', 'Zambia', 'Zimbabwe'];
@@ -1157,7 +1159,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     var html = '';
     var mine = { id: 99, g: p.g, pal: 3, skin: 1, beard: p.g === 'm' ? 1 : 0 };
     var ph = (p.photos && p.photos.length) ? '<img src="' + p.photos[0] + '" alt="" style="width:100%;height:100%;object-fit:cover">' : art(mine);
-    html += '<div class="hero" data-act="viewmyphoto" style="margin-top:12px">' + ph + '<span style="position:absolute;top:10px;left:10px"><span class="chip" style="background:rgba(0,0,0,.5);color:#fff;border:0">🟢 Active today</span></span>' + (p.ver === 2 ? '<span style="position:absolute;top:10px;right:10px"><span class="chip" style="background:#1877F2;color:#fff;border:0">✓ Verified</span></span>' : '') + '</div>';
+    html += '<div class="hero" data-act="viewmyphoto" style="margin-top:12px">' + ph + '<span style="position:absolute;top:10px;left:10px"><span class="chip" style="background:rgba(0,0,0,.5);color:#fff;border:0">🟢 Online</span></span>' + (p.ver === 2 ? '<span style="position:absolute;top:10px;right:10px"><span class="chip" style="background:#1877F2;color:#fff;border:0">✓ Verified</span></span>' : '') + '</div>';
     html += '<div style="margin-top:12px"><div class="pname" style="color:var(--ink);font-size:26px">' + esc(p.name) + (p.lastName ? ' ' + esc(p.lastName) : '') + ', ' + pd(p.age) + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>';
     html += '<div style="color:var(--muted);letter-spacing:.5px;font-size:13px">' + (flagOf(p.country || '') ? flagOf(p.country || '') + ' ' : '') + esc(((p.state ? p.state + ', ' : '') + (p.country || '')).toUpperCase()) + '</div>';
     html += '<div class="chips" style="margin-top:8px">' + (p.job ? '<span class="chip">💼 ' + esc(p.job) + '</span>' : '') + (PRAYER[p.prayer] ? '<span class="chip">' + PRAYER[p.prayer] + '</span>' : '') + (p.ver === 2 ? '<span class="chip">✓ Verified</span>' : '') + (p.nationality ? '<span class="chip">' + esc(p.nationality) + '</span>' : '') + (p.ethnicity ? '<span class="chip">' + esc(p.ethnicity) + '</span>' : '') + '</div></div>';
@@ -1293,10 +1295,10 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     }
     var exp = Object.keys(S.matches).filter(function (k) { var m = S.matches[k]; return Date.now() - m.t > 48 * 3600000 && !m.msgs.length; }).map(function (k) { return byId(+k); }).filter(Boolean);
     s += '<h2 class="t">Expired matches (' + pd(exp.length) + ')</h2><p class="demo-note" style="text-align:start">You both previously liked each other, but didn\'t get a chance to chat.</p>';
-    s += exp.length ? '<div class="grid2">' + exp.map(function (p) { return '<div style="position:relative">' + gcardHtml(p, (p.online ? '<div class="pmeta">● Active today</div>' : ''), 'width:100%') + '<button class="rmexp" style="position:absolute;top:8px;inset-inline-end:8px;z-index:2;margin:0" data-act="unmatch" data-id="' + p.id + '" aria-label="Remove expired match">×</button></div>'; }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No expired matches.</p>';
+    s += exp.length ? '<div class="grid2">' + exp.map(function (p) { return '<div style="position:relative">' + gcardHtml(p, (p.online ? '<div class="pmeta">● Online</div>' : ''), 'width:100%') + '<button class="rmexp" style="position:absolute;top:8px;inset-inline-end:8px;z-index:2;margin:0" data-act="unmatch" data-id="' + p.id + '" aria-label="Remove expired match">×</button></div>'; }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No expired matches.</p>';
     var avail = P.filter(function (p) { return p.g === want && !S.acted[p.id] && !S.blocked[p.id] && !S.matches[p.id] && p.online && passesFilters(p, { f: S.f, fg: S.fg, fmode: S.fmode }); }).slice(0, 6);
     s += '<h2 class="t">Currently available 👑</h2><p class="demo-note" style="text-align:start">Members who are online now and can chat.</p>';
-    s += avail.length ? '<div class="grid2">' + avail.map(function (p) { return gcardHtml(p, '<div class="pmeta">● Active today</div>'); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No one is online right now.</p>';
+    s += avail.length ? '<div class="grid2">' + avail.map(function (p) { return gcardHtml(p, '<div class="pmeta">● Online</div>'); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No one is online right now.</p>';
     return s + '</div>';
   }
 
@@ -1332,7 +1334,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     var old = app.querySelector('.layer'); if (old) old.remove();
     var wfHold = (me.g === 'm' && p.g === 'f' && p.womenFirst && !m.msgs.some(function (x) { return x.f === 'them'; }));
     var l = document.createElement('div'); l.className = 'layer'; l.setAttribute('role', 'dialog'); l.setAttribute('aria-label', 'Chat with ' + p.name);
-    l.innerHTML = '<div class="chead"><button class="icon-btn" data-act="chatclose" aria-label="Back">' + ic('back', 'flip') + '</button><div class="ph">' + photo(p) + '</div><div class="nm">' + esc(p.name) + (p.ver ? ' <span class="vbadge" style="display:inline-grid">' + ic('check') + '</span>' : '') + '<small>' + (p.online ? 'Online' : 'Active a while ago') + '</small></div>' +
+    l.innerHTML = '<div class="chead"><button class="icon-btn" data-act="chatclose" aria-label="Back">' + ic('back', 'flip') + '</button><div class="ph">' + photo(p) + '</div><div class="nm">' + esc(p.name) + (p.ver ? ' <span class="vbadge" style="display:inline-grid">' + ic('check') + '</span>' : '') + '<small>' + activeLbl(p) + '</small></div>' +
       (API.features.calls ? '<button class="icon-btn" data-act="call" data-k="voice" data-id="' + id + '" aria-label="Voice call">' + ic('phone') + '</button>' : '') +
       '<button class="icon-btn" data-act="reportmenu" data-id="' + id + '" aria-label="More">' + ic('dots') + '</button></div>' +
       '<div class="banner" id="cban">' + ic('shield') + '<div>For your safety: do not share your personal number, address or money. Report suspicious behaviour.</div></div>' +
@@ -1361,7 +1363,8 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       else if (x.voice) h += '<div class="bub ' + x.f + '"><div class="voice">' + ic('mic') + '<span class="wave">' + [8, 14, 20, 12, 18, 9, 16, 22, 11, 15, 8].map(function (v) { return '<i style="height:' + v + 'px"></i>'; }).join('') + '</span><span>' + pd('0:08') + '</span></div><small>' + hh + '</small></div>';
       else h += '<div class="bub ' + x.f + '"' + (x.failed ? ' data-act="retrymsg" data-cid="' + esc(x.cid || '') + '" style="opacity:.65;cursor:pointer" title="Tap to retry"' : '') + '>' + esc(x.text) + '<small>' + hh + tk + (x.failed ? ' \u00b7 <span style="color:#d93025">Not sent — tap to retry</span>' : '') + '</small></div>';
     });
-    if (m.typing) h += '<div class="typing">' + esc(p.name) + ' is typing…</div>';
+    if (m.recording) h += '<div class="typing">' + esc(p.name) + ' is recording…</div>';
+    else if (m.typing) h += '<div class="typing">' + esc(p.name) + ' is typing…</div>';
     box.innerHTML = h; box.scrollTop = box.scrollHeight;
     saveS();
     var ice = document.getElementById('ice'), mine = m.msgs.some(function (x) { return x.f === 'me'; });
@@ -1389,7 +1392,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     var cid = S.chat, m = S.matches[cid]; if (!m) return;
     msg.cid = msg.cid || 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); msg.pending = true; msg.failed = false; m.msgs.push(msg); msgsRender();
     var raw = msg.img || msg.audio;
-    var up = msg.img ? (API.chatPhoto || API.media)(raw) : API.media(raw);
+    var up = msg.img ? (API.chatPhoto || API.media)(raw) : (API.chatAudio || API.media)(raw);
     up.then(function (url) {
       var body = { cid: msg.cid }; if (msg.img) { body.img = url; msg.img = url; } else { body.audio = url; body.dur = msg.dur; msg.audio = url; }
       return API.send(cid, body);
@@ -1397,9 +1400,9 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       .catch(function (e) { failSend(m, msg, cid, e); });
   }
   /* ---------- real voice recording ---------- */
-  var rec = null, recChunks = [], recStart = 0, recTimer = null;
+  var rec = null, recChunks = [], recStart = 0, recTimer = null, recTick = null;
   function recBar(show, sec) { var rb = document.getElementById('recbar'); if (!rb) return; rb.innerHTML = show ? '<div class="recbar"><span class="recdot"></span><span>Recording… ' + pd(Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2)) + '</span><button type="button" data-act="recstop">Stop</button></div>' : ''; }
-  function stopRec() { if (recTimer) { clearInterval(recTimer); recTimer = null; } if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} } }
+  function stopRec() { if (recTick) { clearInterval(recTick); recTick = null; } if (recTimer) { clearInterval(recTimer); recTimer = null; } if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} } }
   function toggleRec() {
     if (rec) { stopRec(); return; }
     if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('This browser does not support voice recording'); return; }
@@ -1414,9 +1417,10 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
         var r = new FileReader();
         r.onload = function () { sendMediaMsg({ f: 'me', audio: r.result, dur: dur, t: Date.now() }); };
         r.readAsDataURL(blob);
-        rec = null; if (recTimer) { clearInterval(recTimer); recTimer = null; } recBar(false);
+        rec = null; if (recTick) { clearInterval(recTick); recTick = null; } if (recTimer) { clearInterval(recTimer); recTimer = null; } recBar(false);
       };
       rec.start(); recBar(true, 0);
+      if (!API.local && API.recording) { API.recording(S.chat).catch(function () {}); recTick = setInterval(function () { if (API.recording) API.recording(S.chat).catch(function () {}); }, 3000); }
       recTimer = setInterval(function () { recBar(true, Math.floor((Date.now() - recStart) / 1000)); }, 1000);
       toast('Recording started — tap the mic again to stop');
     }).catch(function () { toast('Could not access the microphone'); });
@@ -1971,20 +1975,23 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       S.visits = Array.isArray(r[2]) ? r[2] : [];
     });
   }
-  var typT = null;
+  var typT = null, recT = null;
   function onEvt(e) {
     if (!e || !e.type || !me.done) return;
     var id = e.from || e.id, m = S.matches[id], p = byId(id);
     switch (e.type) {
       case 'message':
         if (!m) m = S.matches[id] = { t: Date.now(), msgs: [], unread: 0 };
-        m.typing = false; m.msgs.forEach(function (y) { if (y.f === 'me') y.read = true; });
+        m.typing = false; m.recording = false; m.msgs.forEach(function (y) { if (y.f === 'me') y.read = true; });
         m.msgs.push(e.msg);
         if (S.chat === id && document.getElementById('msgs')) { msgsRender(); API.markRead(id).catch(function () {}); }
         else { m.unread = (m.unread || 0) + 1; pushNotif('New message from ' + (p ? p.name : ''), 'chat', id, 'mchat'); render(); }
         break;
       case 'typing':
         if (m) { m.typing = true; if (S.chat === id) msgsRender(); clearTimeout(typT); typT = setTimeout(function () { m.typing = false; if (S.chat === id) msgsRender(); }, 6000); }
+        break;
+      case 'recording':
+        if (m) { m.recording = true; if (S.chat === id) msgsRender(); clearTimeout(recT); recT = setTimeout(function () { m.recording = false; if (S.chat === id) msgsRender(); }, 6000); }
         break;
       case 'read':
         if (m) { m.msgs.forEach(function (y) { if (y.f === 'me') y.read = true; }); if (S.chat === id) msgsRender(); }
