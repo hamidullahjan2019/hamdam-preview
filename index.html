@@ -572,7 +572,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
         return Promise.resolve({ match: match, limits: loadLim() });
       },
       compliment: function (id, text) { var lim = loadLim(), now = Date.now(); if (lim.complimentsUsed >= (me.gold ? 2 : 0)) return Promise.reject(limErr('compliment', lim.complimentsResetAt)); lim.complimentsUsed += 1; if (lim.complimentsUsed >= 2) lim.complimentsResetAt = now + 10 * 3600000; saveLim(lim); var st = a.ctx.state(); if (st.matches && st.matches[id]) { st.matches[id].msgs = st.matches[id].msgs || []; st.matches[id].msgs.push({ f: 'me', text: text, t: Date.now() }); } else { st.pendingCompliment = st.pendingCompliment || {}; st.pendingCompliment[id] = text; } return Promise.resolve({ ok: true, matched: !!(st.matches && st.matches[id]), limits: loadLim() }); },
-      undo: function () { var st = a.ctx.state(); return Promise.resolve({ id: st.history && st.history.pop() || 0 }); },
+      undo: function () { var st = a.ctx.state(); var id = st.history && st.history.pop() || 0; if (id && st.acted && st.acted[id] && st.acted[id] !== 'pass') { var lim = loadLim(); lim.likesUsed = Math.max(0, lim.likesUsed - 1); if (!lim.likesUsed) lim.likesResetAt = 0; saveLim(lim); } return Promise.resolve({ id: id, limits: loadLim() }); },
       saveMe: function () { return Promise.resolve({}); },
       photo: function (dataUrl) { return Promise.resolve(dataUrl); },
       media: function (dataUrl) { return Promise.resolve(dataUrl); },
@@ -597,6 +597,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       report: function () { return Promise.resolve(); },
       reportProblem: function () { return Promise.resolve(); },
       requestPhoto: function () { return Promise.resolve({ status: 'approved' }); },
+      photoRespond: function () { return Promise.resolve({ ok: true }); },
       verifyRequest: function () {
         emit({ type: 'verify', status: 'pending' });
         setTimeout(function () { emit({ type: 'verify', status: 'approved' }); }, 2200);
@@ -775,6 +776,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       report: function (id, reason) { return req('POST', '/report', { id: id, reason: reason }); },
       reportProblem: function (text, category) { return req('POST', '/report-problem', { text: text, category: category }); },
       requestPhoto: function (id) { return req('POST', '/photo-request', { id: id }); },
+      photoRespond: function (id, approve) { return req('POST', '/photo-request/respond', { id: id, approve: !!approve }); },
       verifyRequest: function (selfie, video) { return req('POST', '/verify', { selfie: selfie, video: video }); },
       adminCheck: function () { return req('GET', '/admin/check'); },
       adminVerifications: function () { return req('GET', '/admin/panel/verifications'); },
@@ -954,7 +956,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
   /* ---------- portraits (illustrated, faceless) ---------- */
   var gid = 0;
   function art(p, blur) {
-    var c = PAL[(p.pal == null ? p.id : p.pal) % PAL.length], skin = SKIN[(p.skin == null ? p.id : p.skin) % SKIN.length], cloth = CLOTH[p.id % CLOTH.length], hj = HIJAB[(p.id + p.pal) % HIJAB.length], id = 'pg' + (++gid);
+    var c = PAL[(p.pal == null ? p.id : p.pal) % PAL.length], skin = SKIN[(p.skin == null ? p.id : p.skin) % SKIN.length], cloth = CLOTH[p.id % CLOTH.length], hj = HIJAB[(p.id + (p.pal == null ? 0 : p.pal)) % HIJAB.length], id = 'pg' + (++gid);
     var s = '<svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs>' +
       '<rect width="200" height="260" fill="url(#' + id + ')"/>' +
       '<g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"><circle cx="100" cy="120" r="70"/><circle cx="100" cy="120" r="100"/><circle cx="100" cy="120" r="130"/><path d="M0 40L60 0M140 0l60 40M0 220l60 40M140 260l60-40"/></g>' +
@@ -1389,7 +1391,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
   }
   function revealSheet(id) {
     if (!me.gold) { goldSheet(); return; } // Reveal is Gold-only — never show the breakdown to a free user
-    var p = byId(id), r = filterCheck(p);
+    var p = byId(id); if (!p) { toast('Profile is not available.'); return; } var r = filterCheck(p);
     if (!p.filters || !r.n) { sheet('<h3>Reveal ' + esc(p.name) + '’s filters</h3><div class="box"><p>' + esc(p.name) + ' hasn’t set any filters yet — you are in all of their filters.</p></div><button class="btn block" data-act="closesheet">Got it</button>'); return; }
     sheet('<h3>Reveal ' + esc(p.name) + '’s filters</h3><div class="box"><b style="font-size:20px">' + (r.ok ? '✓ You match their filters' : '✗ You don’t match all of their filters') + '</b><p style="margin-top:6px">' + (r.ok ? 'You are in all ' + pd(r.n) + ' of their filters.' : 'You match ' + pd(r.n - r.fails.length) + ' of ' + pd(r.n) + ' filters. These don’t match:') + '</p>' + (r.fails.length ? '<ul class="why">' + r.fails.map(function (x) { return '<li>✗ <span>' + esc(x) + '</span></li>'; }).join('') + '</ul>' : '') + '</div><button class="btn block" data-act="closesheet">Got it</button>');
   }
@@ -1438,7 +1440,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       s += '<h2 class="t">All other likes (' + pd(outF.length) + ')</h2>';
       s += outF.length ? '<div class="grid2">' + outF.map(function (p) { return gcardHtml(p, '<div class="pmeta">' + agoTxt(S.likedAt[p.id]) + '</div>'); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No other likes.</p>';
     }
-    var exp = Object.keys(S.matches).filter(function (k) { var m = S.matches[k]; return Date.now() - m.t > 48 * 3600000 && !m.msgs.length; }).map(function (k) { return byId(+k); }).filter(Boolean);
+    var exp = Object.keys(S.matches).filter(function (k) { var m = S.matches[k]; return Date.now() - m.t > 48 * 3600000 && !m.firstReal; }).map(function (k) { return byId(+k); }).filter(Boolean);
     s += '<h2 class="t">Expired matches (' + pd(exp.length) + ')</h2><p class="demo-note" style="text-align:start">You both previously liked each other, but didn\'t get a chance to chat.</p>';
     s += exp.length ? '<div class="grid2">' + exp.map(function (p) { return '<div style="position:relative">' + gcardHtml(p, (p.online ? '<div class="pmeta">● Online</div>' : ''), 'width:100%') + '<button class="rmexp" style="position:absolute;top:8px;inset-inline-end:8px;z-index:2;margin:0" data-act="unmatch" data-id="' + p.id + '" aria-label="Remove expired match">×</button></div>'; }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No expired matches.</p>';
     var avail = P.filter(function (p) { return p.g === want && !S.acted[p.id] && !S.blocked[p.id] && !S.matches[p.id] && p.online && passesFilters(p, { f: S.f, fg: S.fg, fmode: S.fmode }); }).slice(0, 6);
@@ -1457,8 +1459,8 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     s += ids.map(function (k) {
       var p = byId(+k), m = S.matches[k];
       if (!p) return '<div class="crowwrap"><button class="crow" disabled><div class="tx"><div class="nm">Profile unavailable</div><div class="pv">This profile is no longer available.</div></div></button><button class="rmexp" data-act="unmatch" data-id="' + k + '" aria-label="Remove match">\u00d7</button></div>';
-      var expired = !m.msgs.length && hoursLeft(m) === 0;
-      var row = '<button class="crow" data-act="mchat" data-id="' + p.id + '"><div class="ph" data-act="open" data-id="' + p.id + '">' + photo(p) + '</div><div class="tx"><div class="nm">' + esc(p.name) + (p.ver ? '<span class="vbadge">' + ic('check') + '</span>' : '') + '</div><div class="pv">' + esc(lastMsg(m)) + '</div>' + (!m.msgs.length ? (hoursLeft(m) > 0 ? '<div class="left">First message: ' + pd(hoursLeft(m)) + ' h left</div>' : '<div class="left" style="color:var(--danger)">Expired</div>') : '') + '</div>' + (m.unread ? '<span class="unread" aria-label="New message"></span>' : '') + '</button>';
+      var expired = !m.firstReal && hoursLeft(m) === 0;
+      var row = '<button class="crow" data-act="mchat" data-id="' + p.id + '"><div class="ph" data-act="open" data-id="' + p.id + '">' + photo(p) + '</div><div class="tx"><div class="nm">' + esc(p.name) + (p.ver ? '<span class="vbadge">' + ic('check') + '</span>' : '') + '</div><div class="pv">' + esc(lastMsg(m)) + '</div>' + (!m.firstReal ? (hoursLeft(m) > 0 ? '<div class="left">First message: ' + pd(hoursLeft(m)) + ' h left</div>' : '<div class="left" style="color:var(--danger)">Expired</div>') : '') + '</div>' + (m.unread ? '<span class="unread" aria-label="New message"></span>' : '') + '</button>';
       if (expired) return '<div class="crowwrap">' + row + '<button class="rmexp" data-act="unmatch" data-id="' + p.id + '" aria-label="Remove expired match">\u00d7</button></div>';
       return row;
     }).join('');
@@ -1472,8 +1474,22 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     sheet('<h3>Chat limit reached</h3><div class="box"><p>' + (me.gold ? 'You are chatting with 10 people. End an old chat to start a new one.' : 'On free you can chat with only 5 people. Get Gold to chat with 10 people.') + '</p></div><div class="row2" style="margin-top:12px">' + (me.gold ? '<button class="btn ghost" data-act="closesheet">Got it</button>' : '<button class="btn" data-act="goldchat" data-id="' + id + '">⭐ Get Gold</button><button class="btn ghost" data-act="closesheet">Later</button>') + '</div>');
   }
   function chatOpen(id) {
-    var p = byId(id), m = S.matches[id]; if (!p || !m) return;
-    if (!m.msgs.length && Date.now() - m.t > 48 * 3600000) { sheet('<h3>This match has expired</h3><div class="box"><p>You didn\'t send the first message within 48 hours, so this chat is closed. You can still view their profile.</p></div><div class="row2" style="margin-top:12px"><button class="btn" data-act="open" data-id="' + id + '">View profile</button><button class="btn ghost" data-act="closesheet">Close</button></div>'); return; }
+    var p = byId(id), m = S.matches[id];
+    if (!m) { toast('That chat is no longer available.'); return; }
+    if (!p) {
+      // Match exists but the partner is not in the loaded deck P (same gap
+      // openProfile had): fetch the single profile, cache it, then retry.
+      // Never die silently on the tap.
+      if (!API.profile) { toast('Chat is not available.'); return; }
+      API.profile(+id).then(function (rp) {
+        if (!rp) { toast('Chat is not available.'); return; }
+        var np = normP(rp);
+        if (!byId(np.id)) P.push(np);
+        chatOpen(np.id);
+      }).catch(function () { toast('Chat is not available.'); });
+      return;
+    }
+    if (!m.firstReal && Date.now() - m.t > 48 * 3600000) { sheet('<h3>This match has expired</h3><div class="box"><p>You didn\'t send the first message within 48 hours, so this chat is closed. You can still view their profile.</p></div><div class="row2" style="margin-top:12px"><button class="btn" data-act="open" data-id="' + id + '">View profile</button><button class="btn ghost" data-act="closesheet">Close</button></div>'); return; }
     if (!m.msgs.length && activeChats() >= chatLimit()) { limitSheet(id); return; }
     closeSheet(); var mc = app.querySelector('.match'); if (mc) mc.remove();
     S.chat = id; m.unread = 0; S.warn = null; API.markRead(id).catch(function () {});
@@ -1522,6 +1538,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
   function sendMsg(text, force) {
     text = (text || '').trim(); if (!text) return;
     var m = S.matches[S.chat], p = byId(S.chat), w = document.getElementById('cwarn');
+    if (!m) return; // chat target gone — never push into a deleted match
     if (m && p && me.g === 'm' && p.g === 'f' && p.womenFirst && !m.msgs.some(function (x) { return x.f === 'them'; })) { toast('She sends the first message.'); return; }
     if (!force && RISK.test(text)) {
       w.innerHTML = '<div class="banner warn">' + ic('shield') + '<div>You are about to send a phone number or link. For your safety, wait until you know each other better. <button data-act="sendanyway" data-t="' + esc(text) + '">Send anyway</button><button data-act="cancelwarn">Cancel</button></div></div>'; return;
@@ -1967,6 +1984,10 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       'Report and block any bad behaviour. We review it.'
     ].map(function (t) { return '<li>' + ic('check') + '<span>' + t + '</span></li>'; }).join('') + '</ul></div><button class="btn block" style="margin-top:12px" data-act="closesheet">Got it</button>');
   }
+  function photoReqSheet(id) {
+    var p = byId(id);
+    sheet('<h3>Photo request</h3><div class="box"><p>' + esc(p ? p.name : 'A match') + ' wants to see your photos. Approve to unlock your photos for them, or decline to keep them hidden.</p></div><div class="row2" style="margin-top:12px"><button class="btn" data-act="photoreqok" data-id="' + id + '">Approve</button><button class="btn ghost" data-act="photoreqno" data-id="' + id + '">Decline</button></div>');
+  }
   function notifsSheet() {
     S.notifs.forEach(function (n) { n.read = true; });
     if (S.admin && API.adminNotesRead && S.notifs.some(function (n) { return n.nid; })) API.adminNotesRead().catch(function () {});
@@ -1986,7 +2007,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       '<button class="btn block" style="margin-top:12px" data-act="closesheet">Got it</button>');
   }
   function reportSheet(id) {
-    var p = byId(id);
+    var p = byId(id); if (!p) { toast('Profile is not available.'); return; }
     sheet('<h3>' + esc(p.name) + '</h3><div class="box"><h4>Why are you reporting?</h4>' + ['Fake account', 'Abusive messages', 'Inappropriate photo', 'Asking for money', 'Another reason'].map(function (r) { return '<button class="linkrow" data-act="report" data-id="' + id + '">' + r + '</button>'; }).join('') + '</div>' +
       '<button class="linkrow" data-act="unmatch" data-id="' + id + '"><span>Unmatch</span>' + ic('x') + '</button>' +
       '<div class="row2" style="margin-top:12px"><button class="btn alt" data-act="block" data-id="' + id + '">Block</button><button class="btn ghost" data-act="closesheet">Cancel</button></div>');
@@ -2042,6 +2063,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     sheet('<h3>Blocked people</h3>' + rows + '<button class="btn ghost block" style="margin-top:14px" data-act="closesheet">Close</button>');
   }
   function readEditForm() {
+    if (!document.getElementById('en')) return; // edit sheet closed mid-upload — nothing to read
     me.name = (document.getElementById('en').value || 'You').trim().slice(0, 24); me.lastName = (document.getElementById('eln').value || '').trim().slice(0, 24); me.age = Math.min(120, Math.max(18, +document.getElementById('ea').value || 18)); me.country = document.getElementById('ect').value; me.state = (document.getElementById('epr').value || '').trim().slice(0, 40); me.job = (document.getElementById('ej').value || '').trim().slice(0, 30); me.edu = document.getElementById('eed').value; me.height = Math.max(0, Math.min(220, +document.getElementById('eh').value || 0)); me.marital = document.getElementById('emar').value; me.children = document.getElementById('ech').value; me.smoke = document.getElementById('esm').value; me.drink = document.getElementById('edr').value; me.exercise = document.getElementById('eex').value; me.pets = document.getElementById('ept').value; me.about = (document.getElementById('eab').value || '').trim().slice(0, 140); me.nationality = document.getElementById('ent').value; me.grewUp = document.getElementById('egr').value; me.sect = document.getElementById('ese').value; me.ethnicity = document.getElementById('eet').value; me.marriagePlans = document.getElementById('emplan').value; me.relocationPlans = document.getElementById('erplan').value; me.familyPlans = document.getElementById('efplan').value; me.polygamy = document.getElementById('epoly').value; me.dress = document.getElementById('edress').value; me.diet = document.getElementById('ediet').value; me.parents = (document.getElementById('epar').value || '').trim().slice(0, 80); me.top3 = (document.getElementById('etop3').value || '').trim().slice(0, 120); me.bornMuslim = bornSel(document.getElementById('eborn').value); me.prayer = document.getElementById('epray').value; me.q = PROMPT_QS.map(function (q, i) { var a = (document.getElementById('epq' + i).value || '').trim().slice(0, 120); return a ? [q, a] : null; }).filter(function (x) { return !!x; });
   }
   function editSheet() {
@@ -2131,7 +2153,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     var id = e.from || e.id, m = S.matches[id], p = byId(id);
     switch (e.type) {
       case 'message':
-        if (!m) m = S.matches[id] = { t: Date.now(), msgs: [], unread: 0 };
+        if (!m) break; // match gone (unmatched/blocked) — never recreate it from a late poll
         m.typing = false; m.recording = false; m.msgs.forEach(function (y) { if (y.f === 'me') y.read = true; });
         m.msgs.push(e.msg);
         if (S.chat === id && document.getElementById('msgs')) { msgsRender(); API.markRead(id).catch(function () {}); }
@@ -2152,6 +2174,9 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
         break;
       case 'like': pushNotif('Who liked you', 'heart', id, 'open'); (p ? Promise.resolve() : refreshData()).then(function () { S.likedMe[id] = 1; render(); }).catch(function () {}); break;
       case 'photo': S.unlocked[id] = 1; render(); break;
+      case 'photo_request': pushNotif((p ? p.name : 'Someone') + ' wants to see your photos', 'lock', id, 'photoreq'); render(); break;
+      case 'photo_approved': S.unlocked[id] = 1; toast('Photo request approved'); render(); break;
+      case 'photo_declined': toast('Photo request declined'); break;
       case 'verify':
         me.ver = e.status === 'approved' ? 2 : e.status === 'pending' ? 1 : 0; saveMe();
         if (e.status === 'approved') toast('Profile verified ✓'); else if (e.status === 'rejected') toast('Verification rejected. Try again.');
@@ -2363,7 +2388,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       case 'rewind':
         if (!me.gold) { goldSheet(); break; }
         var lastH = S.history.length ? S.history[S.history.length - 1] : 0; if (lastH) { var mmH = S.matches[lastH]; if (mmH && mmH.msgs && mmH.msgs.length) { toast('This match already has messages and cannot be rewound'); break; } }
-        API.undo().then(function (r) { var last = r && r.id; if (last) { var mm = S.matches[last]; if (mm && mm.msgs && mm.msgs.length) { render(); toast('This match already has messages and cannot be rewound'); } else { delete S.acted[last]; S.history = S.history.filter(function (x) { return x !== last; }); delete S.matches[last]; render(); toast('Brought back'); } } else toast('Nothing to rewind'); }).catch(function (e) { toast(errText(e)); });
+        API.undo().then(function (r) { if (r && r.limits) S.limits = r.limits; var last = r && r.id; if (last) { var mm = S.matches[last]; if (mm && mm.msgs && mm.msgs.length) { render(); toast('This match already has messages and cannot be rewound'); } else { delete S.acted[last]; S.history = S.history.filter(function (x) { return x !== last; }); delete S.matches[last]; render(); toast('Brought back'); } } else toast('Nothing to rewind'); }).catch(function (e) { toast(errText(e)); });
         break;
       case 'open': openProfile(id); break;       case 'viewphoto': photoViewer(id, 0); break;       case 'viewmyphoto': viewMyPhoto(+(b.dataset.i || 0)); break;       case 'myphprev': viewMyPhoto((v || 0) - 1); break;       case 'myphnext': viewMyPhoto((v || 0) + 1); break;       case 'myprofile': myProfile(); break;       case 'myproftab': S.myProfTab = v; myProfile(); break;       case 'voiceintro': startIntroRec(); break;       case 'intro-stop': stopIntroRec(); break;       case 'intro-del': deleteIntro(); break;       case 'playintro': var _pp = byId(id); if (_pp && _pp.voiceIntro && _pp.voiceIntro.url) toggleIntroAudio(_pp.voiceIntro.url, b); break;       case 'phprev': photoViewer(id, (v || 0) - 1); break;       case 'phnext': photoViewer(id, (v || 0) + 1); break;       case 'phclose': var pvEl = app.querySelector('.phview'); if (pvEl) pvEl.remove(); break;
       case 'closesheet': closeSheet(); break;
@@ -2394,7 +2419,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       case 'goldon': if (me.gold) { closeSheet(); break; } startGold(function () { closeSheet(); render(); }); break;
       case 'boost': if (me.boostUntil && me.boostUntil > Date.now()) { toast('Already boosted — ' + boostLeftTxt(me.boostUntil) + ' left'); break; } API.boost().then(function (r) { if (r && r.until) { me.boostUntil = r.until; if (r.nextAt) me.boostLastAt = r.nextAt - 7 * 86400000; saveMe(); } if (r && r.active) { toast('Already boosted — ' + boostLeftTxt(r.until) + ' left'); } else { toast('Boosted for 24 hours ✓'); } render(); }).catch(function (e) { if (e && e.code === 'boost_cooldown' && e.nextAt) toast('Next free Boost: ' + new Date(e.nextAt).toLocaleDateString()); else toast(errText(e)); }); break;
       case 'mchat': chatOpen(id); break;
-      case 'notifopen': closeSheet(); if (v === 'admin') { adminSheet(); break; } if (v !== 'open' && (!byId(id) || !S.matches[id])) { toast('That chat is no longer available.'); break; } if (v === 'open') openProfile(id); else chatOpen(id); break;
+      case 'notifopen': closeSheet(); if (v === 'admin') { adminSheet(); break; } if (v === 'photoreq') { photoReqSheet(id); break; } if (v !== 'open' && !S.matches[id]) { toast('That chat is no longer available.'); break; } if (v === 'open') openProfile(id); else chatOpen(id); break;
       case 'mclose': var mm = app.querySelector('.match'); if (mm) mm.remove(); break;
       case 'chatclose': chatClose(); break;
       case 'notifs': notifsSheet(); break;
@@ -2425,6 +2450,8 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       case 'sendproblem': { var pt = document.getElementById('probtext'), pc = document.getElementById('probcat'); var tv = pt ? pt.value.trim() : ''; if (!tv) { toast('Please describe the problem first.'); break; } API.reportProblem(tv, pc ? pc.value : 'other').then(function () { closeSheet(); toast('Thank you. We will look into it.'); }).catch(function (e) { toast(errText(e)); }); break; }
       case 'block': API.block(id).catch(function (e) { toast(errText(e)); }); S.blocked[id] = 1; delete S.matches[id]; S.acted[id] = S.acted[id] || 'pass'; S.history = S.history.filter(function (x) { return x !== id; }); closeSheet(); var ly = app.querySelector('.layer'); if (ly) ly.remove(); S.chat = 0; toast('Blocked'); render(); break;
       case 'reqphoto': closeSheet(); API.requestPhoto(id).then(function (r) { if (r && r.status === 'approved') { S.unlocked[id] = 1; toast('Photo request approved'); refreshData().then(function () { openProfile(id); render(); }).catch(function () { openProfile(id); render(); }); } else toast('Photo request sent'); }).catch(function (e) { toast(errText(e)); }); break;
+      case 'photoreqok': API.photoRespond(id, true).then(function () { toast('Photo request approved'); closeSheet(); render(); }).catch(function (e) { toast(errText(e)); }); break;
+      case 'photoreqno': API.photoRespond(id, false).then(function () { toast('Photo request declined'); closeSheet(); }).catch(function (e) { toast(errText(e)); }); break;
       case 'toggle': var k = b.dataset.k; me[k] = !me[k]; if (k === 'dist' && !me.dist) { me.lat = null; me.lng = null; me.loc = false; } saveMe(); if (k === 'dist' && me.dist && !me.loc) { if (navigator.geolocation) { navigator.geolocation.getCurrentPosition(function (pos) { me.lat = pos.coords.latitude; me.lng = pos.coords.longitude; me.loc = true; saveMe(); }, function () { toast('Location not shared — distances will not show.'); }, { timeout: 10000 }); } else { toast('Location is not available on this device — distances will not show.'); } } if (!me.done) { b.setAttribute('aria-checked', !!me[k]); } else { var sh = app.querySelector('.sheet'); if (sh) { b.setAttribute('aria-checked', !!me[k]); } render(); } break;
       case 'travelset': { var tvc = (document.getElementById('tvcity').value || '').trim().slice(0, 40); var tvco = document.getElementById('tvcountry').value || ''; if (!tvc || !tvco) { toast('Enter a city and choose a country'); break; } me.travel = { city: tvc, country: tvco, state: '', until: Date.now() + 24 * 3600000 }; saveMe(); render(); toast('Travel mode on for 24 hours'); break; }
       case 'travelclear': me.travel = null; saveMe(); render(); toast('Travel mode off'); break;
@@ -2553,7 +2580,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     if (t.id === 'verifyvideo' && t.files && t.files.length) {
       var vf = t.files[0];
       if (vf.size > 15 * 1024 * 1024) { toast('Video is too large. Keep it under 15 MB.'); t.value = ''; return; }
-      var upv = API.demo ? Promise.resolve('demo-video') : API.uploadVideoToStorage(vf).catch(function () { return null; });
+      var upv = API.demo ? Promise.resolve('demo-video') : API.uploadVideoToStorage(vf).catch(function () { if (vf.size > 5 * 1024 * 1024) return null; return new Promise(function (res) { var vr = new FileReader(); vr.onload = function () { res(vr.result); }; vr.onerror = function () { res(null); }; vr.readAsDataURL(vf); }); });
       upv.then(function (url) { if (!url) { me.ver = 0; render(); toast('Video upload failed. Try again.'); return; } me.ver = 1; saveMe(); closeSheet(); render(); return API.verifyRequest(null, url); }).then(function () { toast('Verification request sent'); }).catch(function (e) { me.ver = 0; render(); toast(errText(e)); });
       t.value = '';
     }
