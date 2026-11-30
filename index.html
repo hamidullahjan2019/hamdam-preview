@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1877F2"><link rel="icon" type="image/png" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hamdam"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1877F2"><link rel="icon" type="image/png" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hamdam"></head><body>
 <title>Hamdam</title><script>window.HAMDAM_CONFIG={mode:"remote",baseUrl:"https://hamdam-server.onrender.com"}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,13 +25,14 @@
   --brand: #2D88FF; --brand-hover: #4294FF; --on-brand: #FFFFFF; --accent: #0099FF; --gold: #E0BE74; --ok: #31A24C; --warn: #F5C33B; --danger: #F02849;
   --chip: #3A3B3C; --shadow: 0 2px 12px rgba(0, 0, 0, .45); --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4); color-scheme: dark;
 }
-html, body { height: 100%; }
+html, body { height: 100%; overflow-x: hidden; }
 body {
   box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  -webkit-tap-highlight-color: transparent; overflow: hidden;
+  -webkit-tap-highlight-color: transparent; overflow: hidden; touch-action: manipulation;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
+button, a, input, select, textarea { touch-action: manipulation; } /* zoom fix: kill double-tap zoom; swipe card keeps its own pan rule */
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, .pcard:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #app { position: relative; height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; }
 @media (min-width: 700px) {
@@ -345,6 +346,94 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .auth-shake { animation: authshake .4s ease; }
 @keyframes authshake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
 @media (max-width: 380px) { .auth-card { padding: 20px 14px 18px; } .auth-code-row { gap: 5px; } .auth-code-row input { font-size: 18px; } .astep { width: 58px; } }
+
+/* ---------- DESIGN POLISH (audit 2026-12-01, CSS-only) ---------- */
+/* Tokens: layered shadows + radii shared by both themes (dark overrides below). */
+:root{--radius-lg:20px;--radius-md:14px;--radius-sm:10px;--shadow-md:0 4px 16px rgba(0,0,0,.10),0 1px 4px rgba(0,0,0,.06);--shadow-lg:0 12px 32px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.08)}
+:root[data-theme="dark"]{--shadow-md:0 4px 16px rgba(0,0,0,.45),0 1px 4px rgba(0,0,0,.30);--shadow-lg:0 12px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow-md:0 4px 16px rgba(0,0,0,.45),0 1px 4px rgba(0,0,0,.30);--shadow-lg:0 12px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35)}}
+/* Rhythm: roomier, consistent spacing. */
+.scroll{padding-bottom:20px}
+.stack{margin-block:12px 14px}
+.actions{padding:4px 0 10px;gap:16px}
+.pbody{padding:16px 16px 4px;gap:16px}
+.top{padding:12px 16px 10px}
+.tabs{gap:6px}
+/* Hierarchy: tighter display type, clearer section labels. */
+h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
+.sheet-panel h3{font-size:19px;letter-spacing:-.01em}
+.pname{letter-spacing:-.01em}
+.box h4{font-size:12.5px;letter-spacing:.03em}
+.box p{line-height:1.55}
+/* Cards: softer layered shadows, consistent radii. */
+.pcard{border-radius:var(--radius-lg);box-shadow:var(--shadow-lg)}
+.skel-card{border-radius:var(--radius-lg)}
+.box{border-radius:var(--radius-md);padding:16px}
+.gcard{border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
+.meprof{border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-md)}
+.esec{border-radius:var(--radius-md)}
+.hero{border-radius:16px 16px 0 0}
+.auth-card{border-radius:var(--radius-md);box-shadow:var(--shadow-md)}
+.goldcard{border-radius:var(--radius-md);padding:14px;box-shadow:var(--shadow-md)}
+.xcard{border-radius:12px;padding:12px}
+.sheet-panel{border-radius:20px 20px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.22)}
+@media (min-width:700px){#app{border-radius:16px;box-shadow:var(--shadow-lg)}}
+/* Buttons: gradient primary, clearer secondary, press feedback (transform only). */
+.btn{background:linear-gradient(135deg,var(--brand),var(--accent));border-radius:12px;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+.btn:not(.alt):not(.ghost):hover{background:linear-gradient(135deg,var(--brand),var(--accent));filter:brightness(1.07)}
+.btn.alt:hover{background:color-mix(in srgb,var(--brand) 10%,var(--chip))}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn:active{transform:scale(.97)}
+.act{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+.act:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.act:active{transform:scale(.92)}
+.act.like{background:linear-gradient(135deg,var(--brand),var(--accent))}
+.act.like:hover{filter:brightness(1.08)}
+.xcomp{background:linear-gradient(135deg,var(--brand),var(--accent));box-shadow:0 4px 12px color-mix(in srgb,var(--brand) 35%,transparent);transition:transform .15s ease}
+.xcomp:hover{transform:scale(1.06)}
+.xcomp:active{transform:scale(.94)}
+.icon-btn{transition:transform .15s ease,background .15s ease}
+.icon-btn:hover{background:color-mix(in srgb,var(--brand) 12%,var(--chip))}
+.icon-btn:active{transform:scale(.92)}
+.tab{transition:background .15s ease,color .15s ease,transform .15s ease}
+.tab:active{transform:scale(.96)}
+.seg button{transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+.pick,.tagrow button,.ice button{transition:border-color .15s ease,background .15s ease,transform .15s ease}
+.pick:hover,.tagrow button:hover,.ice button:hover{border-color:var(--brand)}
+.pick:active,.tagrow button:active,.ice button:active{transform:scale(.97)}
+/* Cards + rows: gentle lift on hover, press on tap (transform/opacity only). */
+.gcard,.xcard{transition:transform .18s ease,box-shadow .18s ease}
+.gcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.xcard:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.mini{transition:transform .15s ease}
+.mini:hover{transform:translateY(-2px)}
+.mini:active{transform:scale(.96)}
+.crow{transition:background .15s ease}
+.crow:hover{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+.srow,.linkrow{transition:background .15s ease}
+.srow:hover,.linkrow:hover{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+.dots i{transition:background .2s ease,width .2s ease}
+.dots i.on{width:28px}
+/* Focus rings on inputs match the auth code inputs. */
+.field input:focus,.field select:focus,.field textarea:focus,.compose input:focus,.searchbar input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent);outline:none}
+/* Badges + toast: depth and separation. */
+.vbadge{box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dot{box-shadow:0 0 0 2px var(--surface)}
+.toast{border:1px solid rgba(255,255,255,.14);box-shadow:var(--shadow-lg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.chead{background:var(--surface);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+/* Empty states: one warm, on-brand look everywhere. */
+.empty{padding:36px 24px;gap:14px}
+.empty b{font-size:20px;letter-spacing:-.01em}
+.empty span{line-height:1.6;max-width:32ch}
+.empty .btn{margin-top:6px;min-width:200px}
+.empty-ic{width:80px;height:80px;font-size:32px;background:color-mix(in srgb,var(--brand) 10%,var(--chip));border:1px solid color-mix(in srgb,var(--brand) 18%,var(--line));box-shadow:var(--shadow-sm)}
+.errbox{padding:36px 24px;gap:12px}
+.sheet-panel .demo-note{background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+/* Boost: gentle pulse on the Boosted badge (opacity only). */
+.boosted{display:inline-flex;align-items:center;gap:4px;animation:boostPulse 2.4s ease-in-out infinite}
+@keyframes boostPulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.boosted{animation:none}.btn,.act,.icon-btn,.tab,.gcard,.xcard,.mini,.pick,.tagrow button,.ice button,.dots i{transition:none}}
+/* ---------- end DESIGN POLISH ---------- */
 </style>
 
 <div id="app" lang="en" dir="ltr"></div>
@@ -457,6 +546,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       onEvent: function (f) { ev = f; },
       init: function () { return Promise.resolve({ authed: true }); },
       profiles: function () { return Promise.resolve(DEMO_P.map(function (p) { var c = {}; for (var k in p) if (k !== 'likes' && k !== 'replies') c[k] = p[k]; return c; })); },
+      profile: function (id) { var p = find(+id); if (!p) return Promise.reject(new Error('not_found')); var c = {}; for (var k in p) if (k !== 'likes' && k !== 'replies') c[k] = p[k]; return Promise.resolve(c); },
       likesYou: function () { return Promise.resolve(DEMO_P.filter(function (p) { return p.likes; }).map(function (p) { return p.id; })); },
       visit: function (id) { return Promise.resolve(); },
       visits: function () { return Promise.resolve([]); },
@@ -551,12 +641,46 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
        the bucket has not been created yet). Voice intros go to the hamdam-voice bucket first, then fall back to /media. */
     var storageCfg = null;
     function uploadVideoToStorage(file) {       return storageConfig().then(function (cfg) {         if (!cfg.storageConfigured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.reject(new Error('storage_not_configured'));         var bucket = cfg.videoBucket || 'hamdam-videos';         var ext = (file.name || '').split('.').pop().toLowerCase(); if (['mp4', 'mov', 'webm'].indexOf(ext) < 0) ext = 'mp4';         var name = 'verifyvideo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;         var base = String(cfg.supabaseUrl).replace(/\/$/, '');         return fetch(base + '/storage/v1/object/' + bucket + '/' + name, {           method: 'PUT', headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'Content-Type': file.type || 'video/mp4' }, body: file         }).then(function (r) {           if (!r.ok) throw new Error('storage_upload_failed');           return base + '/storage/v1/object/public/' + bucket + '/' + name;         });       });     }
+    /* ---------- audio MIME sniffing (voice messages + voice intro) ----------
+       MediaRecorder does NOT guarantee rec.mimeType matches the bytes: on
+       iOS Safari the recorder emits MP4/AAC bytes while mimeType is '' (no
+       mimeType was passed to the constructor), so the old code labelled the
+       blob 'audio/webm'. A Blob is only a label — it never transcodes — so
+       a wrong label makes BOTH the local data-URL bubble and the stored
+       file unplayable ("Error" in the audio controls). Sniff the magic
+       bytes instead: MP4 has 'ftyp' at offset 4, WebM/EBML starts with
+       1A 45 DF A3, OggS at 0, RIFF....WAVE at 0, ID3 or an MP3 frame sync
+       at 0. Unknown bytes keep the recorder's label (or audio/webm). */
+    function sniffAudioType(buf, fallback) {
+      var b = new Uint8Array(buf || []);
+      if (b.length > 7 && b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) return 'audio/mp4'; // 'ftyp'
+      if (b.length > 3 && b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3) return 'audio/webm'; // EBML
+      if (b.length > 3 && b[0] === 0x4F && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53) return 'audio/ogg'; // 'OggS'
+      if (b.length > 11 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x41 && b[10] === 0x56 && b[11] === 0x45) return 'audio/wav'; // 'RIFF....WAVE'
+      if (b.length > 2 && b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) return 'audio/mpeg'; // 'ID3'
+      if (b.length > 1 && b[0] === 0xFF && (b[1] & 0xE0) === 0xE0) return 'audio/mpeg'; // MP3 frame sync
+      var f = String(fallback || '').split(';')[0].trim().toLowerCase();
+      if (f.indexOf('audio/') === 0) return f;
+      return 'audio/webm';
+    }
+    function audioBlobFromChunks(chunks, fallbackType) {
+      var raw = new Blob(chunks); // unlabelled: read the bytes first
+      if (!raw.size) return Promise.resolve(new Blob(chunks, { type: fallbackType || 'audio/webm' }));
+      if (raw.arrayBuffer) return raw.arrayBuffer().then(function (ab) { return new Blob([ab], { type: sniffAudioType(ab, fallbackType) }); });
+      return new Promise(function (resolve) {
+        var r = new FileReader();
+        r.onload = function () { resolve(new Blob([r.result], { type: sniffAudioType(r.result, fallbackType) })); };
+        r.onerror = function () { resolve(new Blob(chunks, { type: fallbackType || 'audio/webm' })); };
+        r.readAsArrayBuffer(raw);
+      });
+    }
     function uploadAudioToStorage(dataUrl, prefix) {
       return storageConfig().then(function (cfg) {
         if (!cfg.storageConfigured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.reject(new Error('storage_not_configured'));
         var blob = dataUrlToBlob(dataUrl);
         if (!blob || blob.type.indexOf('audio/') !== 0) return Promise.reject(new Error('bad_media'));
-        var ext = blob.type === 'audio/ogg' ? 'ogg' : blob.type === 'audio/mp4' ? 'm4a' : blob.type === 'audio/mpeg' ? 'mp3' : blob.type === 'audio/wav' ? 'wav' : 'webm';
+        var at = (blob.type || '').split(';')[0].trim().toLowerCase();
+        var ext = at === 'audio/ogg' ? 'ogg' : at === 'audio/mp4' ? 'm4a' : at === 'audio/mpeg' ? 'mp3' : at === 'audio/wav' ? 'wav' : 'webm';
         var name = (prefix || 'voiceintro-') + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;
         var base = String(cfg.supabaseUrl).replace(/\/$/, '');
         var bucket = cfg.voiceBucket || 'hamdam-voice';
@@ -573,11 +697,16 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       return req('GET', '/config').then(function (r) { storageCfg = r; return r; }).catch(function () { storageCfg = { storageConfigured: false }; return storageCfg; });
     }
     function dataUrlToBlob(dataUrl) {
-      var m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+      var m = /^data:([a-z]+\/[a-z0-9.+-]+)(?:;[^,;]+)*;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
       if (!m) return null;
       var bin = atob(m[2]), len = bin.length, bytes = new Uint8Array(len);
       for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-      return new Blob([bytes], { type: m[1] });
+      // Re-label from the magic bytes: a data URL built from a mislabelled
+      // recorder blob (e.g. MP4/AAC bytes tagged audio/webm by iOS Safari)
+      // is corrected here, so the Storage upload and the /media fallback
+      // both store playable audio with a matching extension + Content-Type.
+      // The regex also tolerates MIME params (Chrome: audio/webm;codecs=opus).
+      return new Blob([bytes], { type: sniffAudioType(bytes.buffer, m[1]) });
     }
     function uploadToStorage(dataUrl, prefix) {
       return storageConfig().then(function (cfg) {
@@ -618,6 +747,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
         });
       },
       profiles: function () { return req('GET', '/profiles').then(function (r) { return r.profiles || []; }); },
+      profile: function (id) { return req('GET', '/profile/' + (+id)).then(function (r) { return r.profile || null; }); },
       likesYou: function () { return req('GET', '/likes-you').then(function (r) { return r.ids || []; }).catch(function (e) { if (e && e.status === 403) return []; throw e; }); }, // free users get 403 not_gold — treat as an empty list so refreshData still loads
       react: function (id, kind, compliment) { return req('POST', '/react', { id: id, kind: kind, compliment: compliment || '' }); },
       compliment: function (id, text) { return req('POST', '/compliment', { id: id, text: text }); },
@@ -986,7 +1116,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     return '<div class="pcard ' + (cls || '') + '" data-id="' + p.id + '" tabindex="0" role="button" aria-label="' + esc(p.name) + (p.lastName ? ' ' + esc(p.lastName) : '') + ', ' + pd(p.age) + ' years old, open profile">' + photo(p) +
       '<span class="compat">' + pd(c.s) + '% match</span>' + (p.online ? '<span class="online" title="Online"></span>' : '') +
       '<span class="stamp yes">Like</span><span class="stamp no">Pass</span>' +
-      '<div class="pinfo"><div class="pname">' + esc(p.name) + (p.lastName ? ' ' + esc(p.lastName) : '') + ', ' + pd(p.age) + (p.ver ? '<span class="vbadge" title="Verified">' + ic('check') + '</span>' : '') + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>' + (p.voiceIntro ? '<div style="margin-top:4px"><span class="chip" role="button" tabindex="0" data-act="playintro" data-id="' + p.id + '" data-label="▶ Voice intro · ' + durTxt(p.voiceIntro.dur) + '">▶ Voice intro · ' + durTxt(p.voiceIntro.dur) + '</span></div>' : '') + (p.boosted ? '<div class="pmeta" style="color:var(--brand);font-weight:700">\u26a1 Boosted</div>' : '') +
+      '<div class="pinfo"><div class="pname">' + esc(p.name) + (p.lastName ? ' ' + esc(p.lastName) : '') + ', ' + pd(p.age) + (p.ver ? '<span class="vbadge" title="Verified">' + ic('check') + '</span>' : '') + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>' + (p.voiceIntro ? '<div style="margin-top:4px"><span class="chip" role="button" tabindex="0" data-act="playintro" data-id="' + p.id + '" data-label="▶ Voice intro · ' + durTxt(p.voiceIntro.dur) + '">▶ Voice intro · ' + durTxt(p.voiceIntro.dur) + '</span></div>' : '') + (p.boosted ? '<div class="pmeta boosted" style="color:var(--brand);font-weight:700">\u26a1 Boosted</div>' : '') +
       '<div class="pmeta">' + esc(p.job) + ' · ' + esc(distTxt(p)) + '</div>' +
       '<div class="chips"><span class="chip">' + INTENT[p.intent] + '</span>' + (PRAYER[p.prayer] ? '<span class="chip">' + PRAYER[p.prayer] + '</span>' : '') + '</div></div></div>';
   }
@@ -1085,7 +1215,22 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
   function photoViewer(id, idx) {     var p = byId(id); if (!p) return;     if (p.priv && !S.unlocked[id]) { toast('Photo hidden. Reveal it first.'); return; }     var ph = p.photos || []; if (!ph.length) return;     idx = ((idx || 0) % ph.length + ph.length) % ph.length;     var old = app.querySelector('.phview'); if (old) old.remove();     var d = document.createElement('div'); d.className = 'phview';     d.innerHTML = '<img src="' + esc(ph[idx]) + '" alt=""><div class="phview-bar"><span>' + pd(idx + 1) + ' / ' + pd(ph.length) + '</span>' + (ph.length > 1 ? '<button class="btn ghost" data-act="phprev" data-id="' + id + '" data-v="' + idx + '">‹</button><button class="btn ghost" data-act="phnext" data-id="' + id + '" data-v="' + idx + '">›</button>' : '') + '<button class="btn" data-act="phclose">Close</button></div>';     app.appendChild(d);   }
   function viewMyPhoto(idx) {     var ph = me.photos || []; if (!ph.length) { toast('Add a photo first'); return; }     idx = ((idx || 0) % ph.length + ph.length) % ph.length;     var old = app.querySelector('.phview'); if (old) old.remove();     var d = document.createElement('div'); d.className = 'phview';     d.innerHTML = '<img src="' + esc(ph[idx]) + '" alt=""><div class="phview-bar"><span>' + pd(idx + 1) + ' / ' + pd(ph.length) + '</span>' + (ph.length > 1 ? '<button class="btn ghost" data-act="myphprev" data-v="' + idx + '">‹</button><button class="btn ghost" data-act="myphnext" data-v="' + idx + '">›</button>' : '') + '<button class="btn" data-act="phclose">Close</button></div>';     app.appendChild(d);   }
   function openProfile(id) {
-    var p = byId(id), c = compat(p), isM = !!S.matches[id], acted = S.acted[id];
+    var p = byId(id);
+    if (!p) {
+      // Profile-open bug: byId() only searches the loaded deck P, so a
+      // match/expired-match/chat partner who is not in the deck used to
+      // throw here (p.priv on null) and the tap did nothing. Fetch the
+      // single profile, cache it into P, then render; on failure say so.
+      if (!API.profile) { toast('Profile is not available.'); return; }
+      API.profile(+id).then(function (rp) {
+        if (!rp) { toast('Profile is not available.'); return; }
+        var np = normP(rp);
+        if (!byId(np.id)) P.push(np);
+        openProfile(np.id);
+      }).catch(function () { toast('Profile is not available.'); });
+      return;
+    }
+    var c = compat(p), isM = !!S.matches[id], acted = S.acted[id];
     if (API.visit && me.done) API.visit(id).catch(function () {});
     var locked = p.priv && !S.unlocked[id];
     var sims = [];
@@ -1095,7 +1240,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     if (p.prayer === me.prayer && PRAYER[p.prayer]) sims.push(PRAYER[p.prayer]);
     if (p.country && me.country && p.country === me.country) sims.push(p.country);
     var html = '<div class="hero" data-act="viewphoto" data-id="' + id + '">' + photo(p) + '<button class="backbtn" data-act="closesheet" aria-label="Close">' + ic('x') + '</button></div><div class="pbody">' +
-      '<div><div class="pname" style="color:var(--ink)">' + esc(p.name) + ', ' + pd(p.age) + (p.ver ? '<span class="vbadge">' + ic('check') + '</span>' : '') + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>' + (p.boosted ? '<div style="color:var(--brand);font-weight:700">⚡ Boosted</div>' : '') + voiceIntroHTML(p) + '<div style="color:var(--muted)">' + esc(p.job) + ' · ' + (flagOf(p.country || '') ? flagOf(p.country || '') + ' ' : '') + esc(p.country || '') + ((p.dist != null && me.dist) ? ' · ' + pd(p.dist) + ' km' : '') + '</div>' +
+      '<div><div class="pname" style="color:var(--ink)">' + esc(p.name) + ', ' + pd(p.age) + (p.ver ? '<span class="vbadge">' + ic('check') + '</span>' : '') + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>' + (p.boosted ? '<div class="boosted" style="color:var(--brand);font-weight:700">⚡ Boosted</div>' : '') + voiceIntroHTML(p) + '<div style="color:var(--muted)">' + esc(p.job) + ' · ' + (flagOf(p.country || '') ? flagOf(p.country || '') + ' ' : '') + esc(p.country || '') + ((p.dist != null && me.dist) ? ' · ' + pd(p.dist) + ' km' : '') + '</div>' +
       '<div class="chips"><span class="chip hi">' + INTENT[p.intent] + '</span>' + (PRAYER[p.prayer] ? '<span class="chip">' + PRAYER[p.prayer] + '</span>' : '') + (p.ver ? '<span class="chip">Verified</span>' : '') + (p.nationality ? '<span class="chip">' + esc(p.nationality) + '</span>' : '') + (p.ethnicity ? '<span class="chip">' + esc(p.ethnicity) + '</span>' : '') + '</div></div>' +
       (locked ? '<div class="banner">' + ic('lock') + '<div>' + (isM ? 'This person keeps their photo hidden until they approve. Do you want to request to see it? <button data-act="reqphoto" data-id="' + id + '">Request</button>' : 'This person keeps their photo hidden until they approve it for a match.') + '</div></div>' : '') +
       '<div class="box"><h4>Your compatibility</h4><b style="font-size:22px">' + pd(c.s) + '%</b><div class="meter"><i style="width:' + c.s + '%"></i></div><ul class="why">' + (c.why.length ? c.why : ['More in common will show up as you chat']).map(function (w) { return '<li>' + ic('check') + '<span>' + esc(w) + '</span></li>'; }).join('') + '</ul></div>' +
@@ -1173,7 +1318,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     if (p.edu || p.job) html += '<div class="box"><h4>Education and career</h4><div class="chips">' + (p.edu ? '<span class="chip">🎓 ' + esc(p.edu) + '</span>' : '') + (p.job ? '<span class="chip">💼 ' + esc(p.job) + '</span>' : '') + '</div></div>';
     if (p.langs || p.grewUp || p.nationality || p.ethnicity) html += '<div class="box"><h4>Languages and ethnicity</h4><div class="chips">' + (p.langs || '').split(/,/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (l) { return '<span class="chip">' + langFlag(l) + ' ' + esc(l) + '</span>'; }).join('') + (p.grewUp ? '<span class="chip">Grew up in ' + esc(p.grewUp) + '</span>' : '') + (p.nationality ? '<span class="chip">' + esc(p.nationality) + '</span>' : '') + (p.ethnicity ? '<span class="chip">' + esc(p.ethnicity) + '</span>' : '') + '</div></div>';
     if (p.about) html += '<div class="box"><h4>Bio</h4><p>' + esc(bio2(p.about)) + '</p></div>';
-    html += '<div class="box"><h4>Verified profile</h4>' + (p.ver === 2 ? '<p>✓ Your main photo has been verified.</p><p>✓ Your age has been verified.</p><p>✓ Your photo and video have been verified.</p>' : (p.ver === 1 ? '<p>Your verification is under review.</p>' : '<p>Your profile is not verified yet.</p><button class="btn" data-act="verify">Verify your profile</button>')) + '</div>';
+    html += '<div class="box"><h4>Verified profile</h4>' + (p.ver === 2 ? '<p>✓ Your profile has been verified.</p>' : (p.ver === 1 ? '<p>Your verification is under review.</p>' : '<p>Your profile is not verified yet.</p><button class="btn" data-act="verify">Verify your profile</button>')) + '</div>';
     html += '<button class="btn block" data-act="shareme" style="margin-top:12px">' + ic('send') + ' Share profile</button>';
     html += '<button class="btn block" data-act="boost" style="margin-top:8px;background:#0E9F8A;color:#fff">Boost my profile</button>';
     html += ((me.boostUntil && me.boostUntil > Date.now()) ? '<p class="demo-note" style="margin-top:8px">⚡ Boosted ✓ — ' + boostLeftTxt(me.boostUntil) + ' left</p>' : (boostNextTxt() ? '<p class="demo-note" style="margin-top:8px">' + boostNextTxt() + '</p>' : ''));
@@ -1254,7 +1399,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     return '<div class="xcard" data-act="open" data-id="' + p.id + '" role="button" tabindex="0" aria-label="' + esc(p.name) + '"><div class="xph">' + photo(p) + '</div><div class="xinfo"><div class="pname">' + esc(p.name) + (p.lastName ? ' ' + esc(p.lastName) : '') + ', ' + pd(p.age) + (p.ver ? '<span class="vbadge">' + ic('check') + '</span>' : '') + '</div><div class="pmeta">' + (flagOf(p.country || '') ? flagOf(p.country || '') + ' ' : '') + esc(p.country || '') + '</div><div class="pmeta">' + esc(p.ethnicity || p.job || '') + '</div>' + (extra || '') + '</div><button class="xcomp" data-act="compliment" data-id="' + p.id + '" aria-label="Send a compliment">✨</button></div>';
   }
   function gcardHtml(p, extra, style, withComp) {
-    var inner = photo(p) + '<div class="pinfo"><div class="pname">' + esc(p.name) + ', ' + pd(p.age) + '</div>' + (p.boosted ? '<div class="pmeta" style="color:var(--brand);font-weight:700">\u26a1 Boosted</div>' : '') + '<div class="pmeta">' + (flagOf(p.country || '') ? flagOf(p.country || '') + ' ' : '') + esc(p.country || '') + '</div>' + (extra || '') + '</div>';
+    var inner = photo(p) + '<div class="pinfo"><div class="pname">' + esc(p.name) + ', ' + pd(p.age) + '</div>' + (p.boosted ? '<div class="pmeta boosted" style="color:var(--brand);font-weight:700">\u26a1 Boosted</div>' : '') + '<div class="pmeta">' + (flagOf(p.country || '') ? flagOf(p.country || '') + ' ' : '') + esc(p.country || '') + '</div>' + (extra || '') + '</div>';
     if (withComp) return '<div class="gcard" style="cursor:pointer" data-act="open" data-id="' + p.id + '" role="button" tabindex="0" aria-label="' + esc(p.name) + '">' + inner + '<button class="xcomp" data-act="compliment" data-id="' + p.id + '" aria-label="Send a compliment">✨</button></div>';
     return '<button class="gcard"' + (style ? ' style="' + style + '"' : '') + ' data-act="open" data-id="' + p.id + '" aria-label="' + esc(p.name) + '">' + inner + '</button>';
   }
@@ -1311,6 +1456,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     if (!ids.length) return s + '<div class="empty"><span class="empty-ic">💬</span><b>No messages yet</b><span>When you match, your conversations start here.</span><button class="btn" data-act="tab" data-v="discover">Go to Marriage</button></div></div>';
     s += ids.map(function (k) {
       var p = byId(+k), m = S.matches[k];
+      if (!p) return '<div class="crowwrap"><button class="crow" disabled><div class="tx"><div class="nm">Profile unavailable</div><div class="pv">This profile is no longer available.</div></div></button><button class="rmexp" data-act="unmatch" data-id="' + k + '" aria-label="Remove match">\u00d7</button></div>';
       var expired = !m.msgs.length && hoursLeft(m) === 0;
       var row = '<button class="crow" data-act="mchat" data-id="' + p.id + '"><div class="ph" data-act="open" data-id="' + p.id + '">' + photo(p) + '</div><div class="tx"><div class="nm">' + esc(p.name) + (p.ver ? '<span class="vbadge">' + ic('check') + '</span>' : '') + '</div><div class="pv">' + esc(lastMsg(m)) + '</div>' + (!m.msgs.length ? (hoursLeft(m) > 0 ? '<div class="left">First message: ' + pd(hoursLeft(m)) + ' h left</div>' : '<div class="left" style="color:var(--danger)">Expired</div>') : '') + '</div>' + (m.unread ? '<span class="unread" aria-label="New message"></span>' : '') + '</button>';
       if (expired) return '<div class="crowwrap">' + row + '<button class="rmexp" data-act="unmatch" data-id="' + p.id + '" aria-label="Remove expired match">\u00d7</button></div>';
@@ -1350,7 +1496,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
   }
   function msgsRender() {
     var id = S.chat, m = S.matches[id], box = document.getElementById('msgs'); if (!box || !m) return;
-    var p = byId(id), h = '';
+    var p = byId(id) || { name: 'Hamdam member', g: '' }, h = '';
     if (!m.msgs.length) h += '<div class="sysmsg">You and ' + esc(p.name) + ' matched. Start the conversation with respect and kindness.</div>';
     if (!m.msgs.length && me.g === 'f' && me.womenFirst) h += '<div class="sysmsg">Only you send the first message — they won\'t message first.</div>';
     m.msgs.forEach(function (x) {
@@ -1413,10 +1559,12 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       rec.onstop = function () {
         st.getTracks().forEach(function (tr) { tr.stop(); });
         var dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
-        var blob = new Blob(recChunks, { type: (rec && rec.mimeType) || 'audio/webm' });
-        var r = new FileReader();
-        r.onload = function () { sendMediaMsg({ f: 'me', audio: r.result, dur: dur, t: Date.now() }); };
-        r.readAsDataURL(blob);
+        var recFallback = (rec && rec.mimeType) || 'audio/webm';
+        audioBlobFromChunks(recChunks, recFallback).then(function (blob) {
+          var r = new FileReader();
+          r.onload = function () { sendMediaMsg({ f: 'me', audio: r.result, dur: dur, t: Date.now() }); };
+          r.readAsDataURL(blob);
+        });
         rec = null; if (recTick) { clearInterval(recTick); recTick = null; } if (recTimer) { clearInterval(recTimer); recTimer = null; } recBar(false);
       };
       rec.start(); recBar(true, 0);
@@ -1451,9 +1599,9 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       introRec.onstop = function () {
         st.getTracks().forEach(function (tr) { tr.stop(); });
         var dur = Math.max(1, Math.min(30, Math.round((Date.now() - introStart) / 1000)));
-        var blob = new Blob(introChunks, { type: (introRec && introRec.mimeType) || 'audio/webm' });
+        var introFallback = (introRec && introRec.mimeType) || 'audio/webm';
         introRec = null; if (introTimer) { clearInterval(introTimer); introTimer = null; }
-        uploadIntroBlob(blob, dur);
+        audioBlobFromChunks(introChunks, introFallback).then(function (blob) { uploadIntroBlob(blob, dur); });
       };
       introRec.start();
       if (app.querySelector('.sheet-panel')) myProfile();
@@ -1643,6 +1791,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       var kind = e.payload.sdp.indexOf('m=video') >= 0 ? 'video' : 'voice';
       call = { id: id, kind: kind, state: 'incoming', pc: null, stream: null, offer: { sdp: e.payload.sdp, type: 'offer' }, pendIce: [], ringT: null };
       callIncoming(p, kind);
+      call.ringT = setTimeout(function () { if (call && call.state === 'incoming') { var nm = (byId(id) || {}).name || ''; callTeardown(); callEndedOverlay('Missed call', nm); } }, 45000);
       return;
     }
     if (!call || call.id !== id) return;
@@ -1844,7 +1993,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
   }
   function complimentSheet(id) {
     var p = byId(id); if (!p) return;
-    if (me.g === 'm' && p.g === 'f' && p.womenFirst) { toast('She sends the first message — you can compliment her after she writes first.'); return; }
+    if (!S.matches[id] && me.g === 'm' && p.g === 'f' && p.womenFirst) { toast('She sends the first message — you can compliment her after she writes first.'); return; }
     if (!me.gold) { limitGoldSheet('compliment', 0); return; }
     var lim = limitsNow(); if (lim.complimentsLeft <= 0) { limitGoldSheet('compliment', lim.complimentsResetAt); return; }
     sheet('<h3>Send a Compliment</h3><p class="auth-sub">A kind word for ' + esc(p.name) + '. If you match, it will be the first message in your chat.</p><div class="tagrow">' + COMPLIMENTS.map(function (c) { return '<button type="button" data-act="complimentpick" data-t="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div><div class="field" style="margin-top:12px"><label for="comptxt">Or write your own</label><input id="comptxt" maxlength="120" placeholder="Write a kind compliment..."></div><div class="row2" style="margin-top:12px"><button class="btn" data-act="sendcompliment" data-id="' + id + '">Send</button><button class="btn ghost" data-act="closesheet">Cancel</button></div>');
@@ -1962,6 +2111,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 
   /* ---------- server-facing helpers ---------- */
   function startGold(done) {
+    if (me.goldEnabled === false) { goldSheet(); return; }
     if (goldBusy) return; goldBusy = true;
     API.checkout().then(function (r) { goldBusy = false;
       if (r && r.url) { location.href = r.url; return; }
@@ -1985,7 +2135,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
         m.typing = false; m.recording = false; m.msgs.forEach(function (y) { if (y.f === 'me') y.read = true; });
         m.msgs.push(e.msg);
         if (S.chat === id && document.getElementById('msgs')) { msgsRender(); API.markRead(id).catch(function () {}); }
-        else { m.unread = (m.unread || 0) + 1; pushNotif('New message from ' + (p ? p.name : ''), 'chat', id, 'mchat'); render(); }
+        else { m.unread = (m.unread || 0) + 1; pushNotif('New message from ' + (p ? p.name : 'Someone'), 'chat', id, 'mchat'); render(); }
         break;
       case 'typing':
         if (m) { m.typing = true; if (S.chat === id) msgsRender(); clearTimeout(typT); typT = setTimeout(function () { m.typing = false; if (S.chat === id) msgsRender(); }, 6000); }
@@ -2244,7 +2394,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       case 'goldon': if (me.gold) { closeSheet(); break; } startGold(function () { closeSheet(); render(); }); break;
       case 'boost': if (me.boostUntil && me.boostUntil > Date.now()) { toast('Already boosted — ' + boostLeftTxt(me.boostUntil) + ' left'); break; } API.boost().then(function (r) { if (r && r.until) { me.boostUntil = r.until; if (r.nextAt) me.boostLastAt = r.nextAt - 7 * 86400000; saveMe(); } if (r && r.active) { toast('Already boosted — ' + boostLeftTxt(r.until) + ' left'); } else { toast('Boosted for 24 hours ✓'); } render(); }).catch(function (e) { if (e && e.code === 'boost_cooldown' && e.nextAt) toast('Next free Boost: ' + new Date(e.nextAt).toLocaleDateString()); else toast(errText(e)); }); break;
       case 'mchat': chatOpen(id); break;
-      case 'notifopen': closeSheet(); if (v === 'admin') { adminSheet(); break; } if (!byId(id) || (v !== 'open' && !S.matches[id])) { toast('That chat is no longer available.'); break; } if (v === 'open') openProfile(id); else chatOpen(id); break;
+      case 'notifopen': closeSheet(); if (v === 'admin') { adminSheet(); break; } if (v !== 'open' && (!byId(id) || !S.matches[id])) { toast('That chat is no longer available.'); break; } if (v === 'open') openProfile(id); else chatOpen(id); break;
       case 'mclose': var mm = app.querySelector('.match'); if (mm) mm.remove(); break;
       case 'chatclose': chatClose(); break;
       case 'notifs': notifsSheet(); break;
@@ -2267,7 +2417,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       case 'ice': b.disabled = true; setTimeout(function () { b.disabled = false; }, 1500); sendMsg(b.textContent); break;
       case 'sendanyway': sendMsg(b.dataset.t, true); break;
       case 'cancelwarn': document.getElementById('cwarn').innerHTML = ''; break;
-      case 'retrymsg': { var rc = S.chat, rm = S.matches[rc], rx = null; if (!rm) break; rm.msgs.forEach(function (x) { if (x.cid === b.dataset.cid) rx = x; }); if (!rx || !rx.failed) break; rx.failed = false; rx.pending = true; msgsRender(); var rb = rx.img ? { img: rx.img, cid: rx.cid } : rx.audio ? { audio: rx.audio, dur: rx.dur, cid: rx.cid } : { text: rx.text, cid: rx.cid }; API.send(rc, rb).then(function (r) { rx.pending = false; if (r && r.t) rx.t = r.t; if (r && r.held) rm.msgs.push({ f: 'them', text: r.held.text, t: r.held.t || Date.now() }); if (S.chat === rc) msgsRender(); else saveS(); }).catch(function (e) { failSend(rm, rx, rc, e); }); break; }
+      case 'retrymsg': { var rc = S.chat, rm = S.matches[rc], rx = null; if (!rm) break; rm.msgs.forEach(function (x) { if (x.cid === b.dataset.cid) rx = x; }); if (!rx || !rx.failed) break; rx.failed = false; rx.pending = true; msgsRender(); if ((rx.img && String(rx.img).indexOf('data:') === 0) || (rx.audio && String(rx.audio).indexOf('data:') === 0)) { var up = rx.img ? (API.chatPhoto || API.media)(rx.img) : (API.chatAudio || API.media)(rx.audio); up.then(function (url) { if (rx.img) rx.img = url; else rx.audio = url; var rb2 = rx.img ? { img: url, cid: rx.cid } : { audio: url, dur: rx.dur, cid: rx.cid }; return API.send(rc, rb2); }).then(function (r) { rx.pending = false; if (r && r.t) rx.t = r.t; if (r && r.held) rm.msgs.push({ f: 'them', text: r.held.text, t: r.held.t || Date.now() }); if (S.chat === rc) msgsRender(); else saveS(); }).catch(function (e) { failSend(rm, rx, rc, e); }); break; } var rb = rx.img ? { img: rx.img, cid: rx.cid } : rx.audio ? { audio: rx.audio, dur: rx.dur, cid: rx.cid } : { text: rx.text, cid: rx.cid }; API.send(rc, rb).then(function (r) { rx.pending = false; if (r && r.t) rx.t = r.t; if (r && r.held) rm.msgs.push({ f: 'them', text: r.held.text, t: r.held.t || Date.now() }); if (S.chat === rc) msgsRender(); else saveS(); }).catch(function (e) { failSend(rm, rx, rc, e); }); break; }
       case 'voice': toggleRec(); break;
       case 'recstop': stopRec(); break;
       case 'reportmenu': reportSheet(id || S.chat); break;
