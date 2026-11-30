@@ -49,7 +49,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .welcome img.big { object-fit: contain; }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--chip); display: grid; place-items: center; }
 .view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.scroll { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 16px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--brand) 45%, transparent) transparent; }
+.scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-bottom: 16px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--brand) 45%, transparent) transparent; }
 .scroll::-webkit-scrollbar { width: 5px; }
 .scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--brand) 45%, transparent); border-radius: 99px; }
 .scroll::-webkit-scrollbar-track { background: transparent; }
@@ -137,7 +137,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .row2 > * { flex: 1; }
 
 /* likes */
-.hrow { display: flex; gap: 12px; overflow-x: auto; padding-block: 4px 10px; scrollbar-width: none; }
+.hrow { display: flex; flex-wrap: wrap; gap: 12px; overflow-x: visible; padding-block: 4px 10px; scrollbar-width: none; }
 .hrow::-webkit-scrollbar { display: none; }
 .mini { flex: none; width: 74px; text-align: center; background: transparent; border: 0; font-size: 12.5px; font-weight: 700; }
 .mini .ph { position: relative; width: 68px; height: 68px; border-radius: 50%; overflow: hidden; margin: 0 auto 4px; border: 3px solid var(--brand); } .phview { position: absolute; inset: 0; z-index: 60; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px 16px 84px; } .phview img { max-width: 100%; max-height: 66vh; object-fit: contain; border-radius: 12px; } .phview-bar { position: absolute; bottom: 22px; left: 0; right: 0; display: flex; gap: 8px; align-items: center; justify-content: center; color: #fff; } .phview-bar .btn { flex: none; }
@@ -214,7 +214,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .banner { display: flex; gap: 8px; align-items: flex-start; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-top: 8px; }
 .banner.warn { background: color-mix(in srgb, var(--warn) 13%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
 .banner button { border: 0; background: transparent; font-weight: 800; color: var(--brand); padding: 0 6px; }
-.ice { display: flex; gap: 8px; overflow-x: auto; padding-block: 6px; scrollbar-width: none; }
+.ice { display: flex; flex-wrap: wrap; gap: 8px; overflow-x: visible; padding-block: 6px; scrollbar-width: none; }
 .ice::-webkit-scrollbar { display: none; }
 .ice button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 13px; font-size: 13.5px; }
 .compose { display: flex; align-items: center; gap: 8px; padding-block: 8px; }
@@ -245,6 +245,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .srow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 12px 2px; font-weight: 700; font-size: 15px; text-align: start; color: var(--ink); } .srow:last-child { border-bottom: 0; } .srow .sic { width: 36px; height: 36px; min-width: 36px; border-radius: 50%; display: grid; place-items: center; background: transparent; } .srow .sic svg { display: block; border-radius: 50%; } .srow .chev { margin-left: auto; color: var(--muted); font-weight: 400; }
 .linkrow { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: transparent; padding: 13px 2px; border-bottom: 1px solid var(--line); font-weight: 700; text-align: start; }
 .meprof { display: flex; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; box-shadow: var(--shadow-sm); }
+.box p, .meprof p { overflow-wrap: anywhere; }
 .meprof .ph { position: relative; width: 110px; height: 110px; border-radius: 50%; overflow: hidden; flex: none; border: 3px solid var(--brand); }
 .vstate { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--chip); }
 .vstate.ok { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent); }
@@ -351,7 +352,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 <style>
 .searchbar{display:flex;gap:8px;margin:10px 0}
 .searchbar input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
-.gal{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.gal{display:flex;flex-wrap:wrap;gap:8px;overflow-x:visible;padding:6px 0}
 .gal img{width:96px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none}
 .gal .gitem{position:relative;flex:none}
 .gal .gdel{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1}
@@ -386,6 +387,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
   'use strict';
   var app = document.getElementById('app');
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function bio3(s) { s = (s || '').trim(); if (!s) return ''; var w = s.split(/\s+/); return w.length <= 3 ? s : w.slice(0, 3).join(' ') + '…'; }
   function pd(n) { return String(n); }
 
   var IC = {
@@ -511,7 +513,9 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
         return Promise.resolve({ status: 'pending' });
       },
       checkout: function () { return Promise.resolve({ ok: true, trial: true }); },
-      boost: function () { return Promise.resolve({ ok: true, until: Date.now() + 3 * 3600000 }); },
+      boost: function () { return Promise.resolve({ ok: true, until: Date.now() + 24 * 3600000, nextAt: Date.now() + 7 * 86400000 }); },
+      voiceIntroUpload: function (dataUrl) { return Promise.resolve(dataUrl); },
+      voiceIntro: function (url, dur) { return Promise.resolve({ ok: true, voiceIntro: { url: url, dur: dur, t: Date.now() } }); },
       adminCheck: function () { return Promise.resolve({ admin: false }); },
       adminVerifications: function () { return Promise.resolve({ pending: [] }); },
       adminVerify: function () { return Promise.resolve({ ok: true }); },
@@ -532,7 +536,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       var sig = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(30000) : undefined;
       return fetch(cfg.baseUrl + '/api' + path, { method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body), signal: sig }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok) { var e = new Error(j.error || 'http_' + r.status); e.code = j.error || 'http_' + r.status; e.status = r.status; e.kind = j.kind; e.resetAt = j.resetAt; if (r.status === 401 && token) { token = null; lsDel('hamdam-token'); if (me.done) { me.done = false; renderAuth(); } } throw e; }
+          if (!r.ok) { var e = new Error(j.error || 'http_' + r.status); e.code = j.error || 'http_' + r.status; e.status = r.status; e.kind = j.kind; e.resetAt = j.resetAt; e.nextAt = j.nextAt; if (r.status === 401 && token) { token = null; lsDel('hamdam-token'); if (me.done) { me.done = false; renderAuth(); } } throw e; }
           return j;
         });
       });
@@ -542,9 +546,26 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
        is registered via POST /api/media-url. Any failure falls back to
        the server's /media disk upload, so the app still works when
        Storage is not configured (no SUPABASE_URL / SUPABASE_ANON_KEY, or
-       the bucket has not been created yet). Voice audio stays on /media. */
+       the bucket has not been created yet). Voice intros go to the hamdam-voice bucket first, then fall back to /media. */
     var storageCfg = null;
     function uploadVideoToStorage(file) {       return storageConfig().then(function (cfg) {         if (!cfg.storageConfigured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.reject(new Error('storage_not_configured'));         var bucket = cfg.videoBucket || 'hamdam-videos';         var ext = (file.name || '').split('.').pop().toLowerCase(); if (['mp4', 'mov', 'webm'].indexOf(ext) < 0) ext = 'mp4';         var name = 'verifyvideo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;         var base = String(cfg.supabaseUrl).replace(/\/$/, '');         return fetch(base + '/storage/v1/object/' + bucket + '/' + name, {           method: 'PUT', headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'Content-Type': file.type || 'video/mp4' }, body: file         }).then(function (r) {           if (!r.ok) throw new Error('storage_upload_failed');           return base + '/storage/v1/object/public/' + bucket + '/' + name;         });       });     }
+    function uploadAudioToStorage(dataUrl) {
+      return storageConfig().then(function (cfg) {
+        if (!cfg.storageConfigured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return Promise.reject(new Error('storage_not_configured'));
+        var blob = dataUrlToBlob(dataUrl);
+        if (!blob || blob.type.indexOf('audio/') !== 0) return Promise.reject(new Error('bad_media'));
+        var ext = blob.type === 'audio/ogg' ? 'ogg' : blob.type === 'audio/mp4' ? 'm4a' : blob.type === 'audio/mpeg' ? 'mp3' : blob.type === 'audio/wav' ? 'wav' : 'webm';
+        var name = 'voiceintro-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;
+        var base = String(cfg.supabaseUrl).replace(/\/$/, '');
+        var bucket = cfg.voiceBucket || 'hamdam-voice';
+        return fetch(base + '/storage/v1/object/' + bucket + '/' + name, {
+          method: 'PUT', headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'Content-Type': blob.type }, body: blob
+        }).then(function (r) {
+          if (!r.ok) throw new Error('storage_upload_failed');
+          return base + '/storage/v1/object/public/' + bucket + '/' + name;
+        });
+      });
+    }
     function storageConfig() {
       if (storageCfg) return Promise.resolve(storageCfg);
       return req('GET', '/config').then(function (r) { storageCfg = r; return r; }).catch(function () { storageCfg = { storageConfigured: false }; return storageCfg; });
@@ -607,6 +628,8 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       uploadToStorage: uploadToStorage,
       uploadVideoToStorage: uploadVideoToStorage,
       media: function (dataUrl) { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); },
+      voiceIntroUpload: function (dataUrl) { return uploadAudioToStorage(dataUrl).catch(function () { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); }); },
+      voiceIntro: function (url, dur) { return req('POST', '/voice-intro', { url: url, dur: dur }); },
       chatPhoto: function (dataUrl) { return uploadToStorage(dataUrl, 'chat').catch(function () { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); }); },
       send: function (id, body) { var b = {}; for (var k in body) b[k] = body[k]; b.to = id; return req('POST', '/messages', b).then(function (r) { var out = r.msg || {}; if (r && r.held) out.held = r.held; return out; }); },
       markRead: function (id) { return req('POST', '/matches/' + id + '/read', {}); },
@@ -636,7 +659,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
   var API = CFG.mode === 'remote' ? RemoteAPI(CFG) : DemoAPI();
   var NETERR = 'Connection failed. Try again.';
   function errText(e) {
-    var c = e && e.code, M = { bad_code: 'Wrong code', age_invalid: 'You must be 18 or older to sign up.', rate_limited: 'Too many attempts. Try again a little later.', blocked: 'This is not allowed.', not_matched: 'You need to match first.', chat_limit: 'Chat limit reached', limit_reached: 'Daily limit reached. Get Gold for more.', not_gold: 'This feature is only for Gold.', unauthorized: 'Log in again.', women_first: 'Only the woman can send the first message.', no_profile: 'Complete your profile first.', bad_media: 'This file is not accepted.', empty: 'Message is empty.', server_error: 'Something went wrong. Try again.', billing_not_configured: 'Payment is not connected yet.' };
+    var c = e && e.code, M = { bad_code: 'Wrong code', age_invalid: 'You must be 18 or older to sign up.', rate_limited: 'Too many attempts. Try again a little later.', blocked: 'This is not allowed.', not_matched: 'You need to match first.', chat_limit: 'Chat limit reached', limit_reached: 'Daily limit reached. Get Gold for more.', not_gold: 'This feature is only for Gold.', unauthorized: 'Log in again.', women_first: 'Only the woman can send the first message.', no_profile: 'Complete your profile first.', bad_media: 'This file is not accepted.', empty: 'Message is empty.', server_error: 'Something went wrong. Try again.', billing_not_configured: 'Payment is not connected yet.', boost_cooldown: 'You already used your free Boost this week.' };
     return (c && M[c]) || NETERR;
   }
 
@@ -725,10 +748,10 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     { id: 20, name: 'Sami', age: 25, height: 177, city: 'Peshawar', job: 'Journalist', g: 'm', intent: 'friends', prayer: 't', langs: 'Pashto, Urdu, English', about: 'I am a journalist. I love stories and conversations.', q: [['My work', 'I write stories.'], ['My favourite', 'Travel and new people.']], int: ['Reading', 'Travel', 'Nature'], ver: false, priv: true, likes: true, pal: 4, skin: 1, beard: 0, dist: 230, country: 'Pakistan', nationality: 'Pakistani', grewUp: 'Pakistan', sect: 'Sunni (Hanafi)', ethnicity: 'Pashtun', edu: 'High school', marital: 'single', children: 'none', smoke: 'sometimes', drink: 'no', marriagePlans: 'soon', relocationPlans: 'open', familyPlans: 'unsure', dress: 'No preference', diet: 'halal', faith: ['Prays 5 times a day','Fasting','Good Akhlaq'], personality: ['Calm','Kind'], polygamy: 'no', parents: 'Yes, they support my choice.', top3: 'Kindness, patience and respect.', joined: Date.now() - 9*86400000, gold: false, bornMuslim: true, online: true, replies: ['Wa alaikum assalam!', 'I am a journalist.', 'What do you enjoy?'] }
   ];
   var P = [];
-  function normP(p) { p.q = p.q || []; p.int = p.int || []; p.langs = p.langs || ''; p.about = p.about || ''; p.job = p.job || ''; p.state = p.state || ''; p.height = p.height || 0; p.lastName = p.lastName || ''; p.country = p.country || ''; p.edu = p.edu || ''; p.marital = p.marital || ''; p.children = p.children || ''; p.smoke = p.smoke || ''; p.drink = p.drink || ''; p.nationality = p.nationality || ''; p.grewUp = p.grewUp || ''; p.sect = p.sect || ''; p.ethnicity = p.ethnicity || ''; p.marriagePlans = p.marriagePlans || ''; p.relocationPlans = p.relocationPlans || ''; p.familyPlans = p.familyPlans || ''; p.dress = p.dress || ''; p.diet = p.diet || ''; p.faith = p.faith || []; p.personality = p.personality || []; p.polygamy = p.polygamy || ''; p.parents = p.parents || ''; p.top3 = p.top3 || ''; p.joined = p.joined || 0; p.gold = !!p.gold; p.filters = p.filters || null; return p; }
+  function normP(p) { p.q = p.q || []; p.int = p.int || []; p.langs = p.langs || ''; p.about = p.about || ''; p.job = p.job || ''; p.state = p.state || ''; p.height = p.height || 0; p.lastName = p.lastName || ''; p.country = p.country || ''; p.edu = p.edu || ''; p.marital = p.marital || ''; p.children = p.children || ''; p.smoke = p.smoke || ''; p.drink = p.drink || ''; p.nationality = p.nationality || ''; p.grewUp = p.grewUp || ''; p.sect = p.sect || ''; p.ethnicity = p.ethnicity || ''; p.marriagePlans = p.marriagePlans || ''; p.relocationPlans = p.relocationPlans || ''; p.familyPlans = p.familyPlans || ''; p.dress = p.dress || ''; p.diet = p.diet || ''; p.faith = p.faith || []; p.personality = p.personality || []; p.polygamy = p.polygamy || ''; p.parents = p.parents || ''; p.top3 = p.top3 || ''; p.joined = p.joined || 0; p.gold = !!p.gold; p.filters = p.filters || null; p.boosted = !!p.boosted; p.voiceIntro = p.voiceIntro || null; return p; }
   function byId(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return P[i]; return null; }
 
-  var DEF = { lang: 'en', name: 'You', lastName: '', age: 27, country: '', state: '', job: '', edu: '', marital: '', children: '', height: 0, smoke: '', drink: '', exercise: '', pets: '', about: '', theme: '', g: 'm', intent: 'both', prayer: 'a', int: ['Reading', 'Travel'], blur: false, womenFirst: false, dist: true, loc: false, ver: 0, gold: false, photos: [], done: false, nationality: '', grewUp: '', sect: '', ethnicity: '', marriagePlans: '', relocationPlans: '', familyPlans: '', dress: '', diet: '', faith: [], personality: [], polygamy: '', parents: '', top3: '', bornMuslim: null, q: [], langs: '', myFilters: null, travel: null };
+  var DEF = { lang: 'en', name: 'You', lastName: '', age: 27, country: '', state: '', job: '', edu: '', marital: '', children: '', height: 0, smoke: '', drink: '', exercise: '', pets: '', about: '', theme: '', g: 'm', intent: 'both', prayer: 'a', int: ['Reading', 'Travel'], blur: false, womenFirst: false, dist: true, loc: false, ver: 0, gold: false, photos: [], done: false, nationality: '', grewUp: '', sect: '', ethnicity: '', marriagePlans: '', relocationPlans: '', familyPlans: '', dress: '', diet: '', faith: [], personality: [], polygamy: '', parents: '', top3: '', bornMuslim: null, q: [], langs: '', myFilters: null, travel: null, voiceIntro: null };
   var me = JSON.parse(JSON.stringify(DEF));
   var PROMPT_QS = ['My biggest dream', 'My best quality', 'My favourite food', 'My values'];
   function bornSel(v) { return v === 'yes' ? true : v === 'no' ? false : null; }
@@ -956,7 +979,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     return '<div class="pcard ' + (cls || '') + '" data-id="' + p.id + '" tabindex="0" role="button" aria-label="' + esc(p.name) + (p.lastName ? ' ' + esc(p.lastName) : '') + ', ' + pd(p.age) + ' years old, open profile">' + photo(p) +
       '<span class="compat">' + pd(c.s) + '% match</span>' + (p.online ? '<span class="online" title="Online"></span>' : '') +
       '<span class="stamp yes">Like</span><span class="stamp no">Pass</span>' +
-      '<div class="pinfo"><div class="pname">' + esc(p.name) + (p.lastName ? ' ' + esc(p.lastName) : '') + ', ' + pd(p.age) + (p.ver ? '<span class="vbadge" title="Verified">' + ic('check') + '</span>' : '') + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>' + (p.boosted ? '<div class="pmeta" style="color:var(--brand);font-weight:700">\u26a1 Boosted</div>' : '') +
+      '<div class="pinfo"><div class="pname">' + esc(p.name) + (p.lastName ? ' ' + esc(p.lastName) : '') + ', ' + pd(p.age) + (p.ver ? '<span class="vbadge" title="Verified">' + ic('check') + '</span>' : '') + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>' + (p.voiceIntro ? '<div style="margin-top:4px"><span class="chip" role="button" tabindex="0" data-act="playintro" data-id="' + p.id + '" data-label="▶ Voice intro · ' + durTxt(p.voiceIntro.dur) + '">▶ Voice intro · ' + durTxt(p.voiceIntro.dur) + '</span></div>' : '') + (p.boosted ? '<div class="pmeta" style="color:var(--brand);font-weight:700">\u26a1 Boosted</div>' : '') +
       '<div class="pmeta">' + esc(p.job) + ' · ' + esc(distTxt(p)) + '</div>' +
       '<div class="chips"><span class="chip">' + INTENT[p.intent] + '</span>' + (PRAYER[p.prayer] ? '<span class="chip">' + PRAYER[p.prayer] + '</span>' : '') + '</div></div></div>';
   }
@@ -1008,10 +1031,10 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       if (!on) return; dx = e.clientX - sx; c.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 20) + 'deg)';
       yes.style.opacity = dx > 20 ? Math.min(1, dx / 90) : 0; no.style.opacity = dx < -20 ? Math.min(1, -dx / 90) : 0;
     });
-    function end() {
+    function end(e) {
       if (!on) return; on = false; c.style.transition = '';
       if (dx > 90) act(+c.dataset.id, 'like'); else if (dx < -90) act(+c.dataset.id, 'pass');
-      else if (Math.abs(dx) < 15) openProfile(+c.dataset.id);
+      else if (Math.abs(dx) < 15) { if (e && e.target && e.target.closest && e.target.closest('[data-act="playintro"]')) { /* the play button handles this tap */ } else openProfile(+c.dataset.id); }
       else { c.style.transform = ''; yes.style.opacity = 0; no.style.opacity = 0; }
     }
     c.addEventListener('pointerup', end); c.addEventListener('pointercancel', function () { on = false; c.style.transition = ''; c.style.transform = ''; });
@@ -1065,13 +1088,13 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     if (p.prayer === me.prayer && PRAYER[p.prayer]) sims.push(PRAYER[p.prayer]);
     if (p.country && me.country && p.country === me.country) sims.push(p.country);
     var html = '<div class="hero" data-act="viewphoto" data-id="' + id + '">' + photo(p) + '<button class="backbtn" data-act="closesheet" aria-label="Close">' + ic('x') + '</button></div><div class="pbody">' +
-      '<div><div class="pname" style="color:var(--ink)">' + esc(p.name) + ', ' + pd(p.age) + (p.ver ? '<span class="vbadge">' + ic('check') + '</span>' : '') + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>' + '<div style="color:var(--muted)">' + esc(p.job) + ' · ' + (flagOf(p.country || '') ? flagOf(p.country || '') + ' ' : '') + esc(p.country || '') + ((p.dist != null && me.dist) ? ' · ' + pd(p.dist) + ' km' : '') + '</div>' +
+      '<div><div class="pname" style="color:var(--ink)">' + esc(p.name) + ', ' + pd(p.age) + (p.ver ? '<span class="vbadge">' + ic('check') + '</span>' : '') + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>' + (p.boosted ? '<div style="color:var(--brand);font-weight:700">⚡ Boosted</div>' : '') + voiceIntroHTML(p) + '<div style="color:var(--muted)">' + esc(p.job) + ' · ' + (flagOf(p.country || '') ? flagOf(p.country || '') + ' ' : '') + esc(p.country || '') + ((p.dist != null && me.dist) ? ' · ' + pd(p.dist) + ' km' : '') + '</div>' +
       '<div class="chips"><span class="chip hi">' + INTENT[p.intent] + '</span>' + (PRAYER[p.prayer] ? '<span class="chip">' + PRAYER[p.prayer] + '</span>' : '') + (p.ver ? '<span class="chip">Verified</span>' : '') + (p.nationality ? '<span class="chip">' + esc(p.nationality) + '</span>' : '') + (p.ethnicity ? '<span class="chip">' + esc(p.ethnicity) + '</span>' : '') + '</div></div>' +
       (locked ? '<div class="banner">' + ic('lock') + '<div>' + (isM ? 'This person keeps their photo hidden until they approve. Do you want to request to see it? <button data-act="reqphoto" data-id="' + id + '">Request</button>' : 'This person keeps their photo hidden until they approve it for a match.') + '</div></div>' : '') +
       '<div class="box"><h4>Your compatibility</h4><b style="font-size:22px">' + pd(c.s) + '%</b><div class="meter"><i style="width:' + c.s + '%"></i></div><ul class="why">' + (c.why.length ? c.why : ['More in common will show up as you chat']).map(function (w) { return '<li>' + ic('check') + '<span>' + esc(w) + '</span></li>'; }).join('') + '</ul></div>' +
       '<div class="goldcard"><b>👑 Reveal ' + esc(p.name) + '’s filters</b><span>Check if you match their filters.</span><button class="btn" style="margin-top:8px;background:#2b1d02;color:#F1D27A" data-act="revealfilters" data-id="' + id + '">Check if you match</button></div>' +
       (sims.length ? '<div class="box"><h4>Your similarities</h4><div class="chips">' + sims.map(function (x) { return '<span class="chip hi">' + esc(x) + '</span>'; }).join('') + '</div></div>' : '') +
-      '<div class="box"><h4>About me</h4>' + (p.height || p.marital || p.children ? '<div class="chips" style="margin-bottom:8px">' + (p.height ? '<span class="chip">' + pd(p.height) + ' cm (' + Math.floor(p.height / 30.48) + '’ ' + Math.round((p.height / 2.54) % 12) + '")</span>' : '') + (p.marital ? '<span class="chip">' + MARITAL[p.marital] + '</span>' : '') + (p.children ? '<span class="chip">' + CHILDREN[p.children] + '</span>' : '') + '</div>' : '') + '<p>' + esc(p.about) + '</p></div>' +
+      '<div class="box"><h4>About me</h4>' + (p.height || p.marital || p.children ? '<div class="chips" style="margin-bottom:8px">' + (p.height ? '<span class="chip">' + pd(p.height) + ' cm (' + Math.floor(p.height / 30.48) + '’ ' + Math.round((p.height / 2.54) % 12) + '")</span>' : '') + (p.marital ? '<span class="chip">' + MARITAL[p.marital] + '</span>' : '') + (p.children ? '<span class="chip">' + CHILDREN[p.children] + '</span>' : '') + '</div>' : '') + '<p>' + esc(bio3(p.about)) + '</p></div>' +
       (p.marriagePlans ? '<div class="box"><h4>' + esc(p.name) + '’s marriage intentions</h4><div class="chips"><span class="chip">Chatting</span><span class="chip">Family</span><span class="chip hi">Marriage</span></div><p style="margin-top:8px">' + (MARRIAGE_PLANS[p.marriagePlans] || esc(p.marriagePlans)) + '</p></div>' : '') +
       (p.faith && p.faith.length ? '<div class="box"><h4>My Faith</h4><div class="chips">' + p.faith.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div></div>' : '') +
       ((p.familyPlans || p.relocationPlans || p.polygamy) ? '<div class="box"><h4>Future plans</h4><div class="chips">' + (p.familyPlans ? '<span class="chip">' + (FAMILY_PLANS[p.familyPlans] || esc(p.familyPlans)) + '</span>' : '') + (p.relocationPlans ? '<span class="chip">' + (RELOCATION_PLANS[p.relocationPlans] || esc(p.relocationPlans)) + '</span>' : '') + (p.polygamy ? '<span class="chip">' + (POLYGAMY[p.polygamy] || esc(p.polygamy)) + '</span>' : '') + '</div></div>' : '') +
@@ -1109,6 +1132,21 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     if (pct >= 100) return '<div class="box" style="margin-top:12px;text-align:center"><b style="color:var(--ok)">✓ Profile complete</b><div class="pbar" style="margin-top:8px"><i style="width:100%"></i></div></div>';
     return '<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Profile ' + pd(pct) + '% complete</b><button class="btn ghost" style="padding:6px 10px" data-act="editme">Complete it</button></div><div class="pbar" style="margin-top:8px"><i style="width:' + pct + '%"></i></div></div>';
   }
+  function durTxt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function boostNextTxt() { var last = me.boostLastAt || 0; if (!last) return ''; var next = last + 7 * 86400000; if (next <= Date.now()) return ''; return 'Next free Boost: ' + new Date(next).toLocaleDateString(); }
+  function voiceIntroHTML(p) {
+    var v = p && p.voiceIntro;
+    if (!v || !v.url) return '';
+    return '<div class="box"><h4>🎙️ Voice intro · ' + durTxt(v.dur) + '</h4><audio controls src="' + esc(v.url) + '" preload="metadata" style="width:100%"></audio></div>';
+  }
+  function voiceIntroEditHTML() {
+    var v = me.voiceIntro;
+    var h = '<h2 class="t" style="margin-top:16px">Voice intro</h2><div class="box">';
+    if (introRec) h += '<p><b style="color:#d93025">● Recording… <span id="intro-rec-t">0:00 / 0:30</span></b></p><p style="color:var(--muted)">Speak for up to 30 seconds — others will hear this on your profile.</p><button class="btn block" data-act="intro-stop" style="margin-top:8px">■ Stop recording</button>';
+    else if (v && v.url) h += '<audio controls src="' + esc(v.url) + '" preload="metadata" style="width:100%"></audio><p class="demo-note" style="margin-top:8px">🎙️ Your intro · ' + durTxt(v.dur) + ' — others hear it on your profile.</p><div class="row2" style="margin-top:8px"><button class="btn" data-act="voiceintro">↻ Re-record</button><button class="btn ghost" data-act="intro-del">Delete</button></div>';
+    else h += '<button class="btn block" data-act="voiceintro">🎙️ Record an intro</button><p class="demo-note" style="margin-top:8px">Up to 30 seconds. Others will hear it on your profile.</p>';
+    return h + '</div>';
+  }
   function myPreviewHTML() {
     var p = me;
     var html = '';
@@ -1118,18 +1156,20 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     html += '<div style="margin-top:12px"><div class="pname" style="color:var(--ink);font-size:26px">' + esc(p.name) + (p.lastName ? ' ' + esc(p.lastName) : '') + ', ' + pd(p.age) + (p.gold ? '<span class="chip" style="background:#B8860B;color:#fff;border:0">★ Gold</span>' : '') + '</div>';
     html += '<div style="color:var(--muted);letter-spacing:.5px;font-size:13px">' + (flagOf(p.country || '') ? flagOf(p.country || '') + ' ' : '') + esc(((p.state ? p.state + ', ' : '') + (p.country || '')).toUpperCase()) + '</div>';
     html += '<div class="chips" style="margin-top:8px">' + (p.job ? '<span class="chip">💼 ' + esc(p.job) + '</span>' : '') + (PRAYER[p.prayer] ? '<span class="chip">' + PRAYER[p.prayer] + '</span>' : '') + (p.ver === 2 ? '<span class="chip">✓ Verified</span>' : '') + (p.nationality ? '<span class="chip">' + esc(p.nationality) + '</span>' : '') + (p.ethnicity ? '<span class="chip">' + esc(p.ethnicity) + '</span>' : '') + '</div></div>';
+    html += voiceIntroHTML(p);
     html += '<div class="box" style="margin-top:12px"><h4>About me</h4>' + (p.height || p.marital || p.children ? '<div class="chips">' + (p.height ? '<span class="chip">↕ ' + pd(p.height) + ' cm (' + Math.floor(p.height / 30.48) + '’ ' + Math.round((p.height / 2.54) % 12) + '")</span>' : '') + (p.marital ? '<span class="chip">' + MARITAL[p.marital] + '</span>' : '') + (p.children ? '<span class="chip">' + CHILDREN[p.children] + '</span>' : '') + '</div>' : '<p style="color:var(--muted)">Add your height, marital status and children in Edit.</p>') + '</div>';
-    if (p.marriagePlans) html += '<div class="box"><h4>' + esc(p.name) + '’s marriage intentions</h4><div class="chips"><span class="chip' + ((p.intent === 'friends' || p.intent === 'both') ? ' hi' : '') + '">Chatting</span><span class="chip">Family</span><span class="chip' + ((p.intent === 'marriage' || p.intent === 'both') ? ' hi' : '') + '">Marriage</span></div>' + (p.about ? '<p style="margin-top:8px">"' + esc(p.about) + '"</p>' : '') + '<p style="margin-top:8px">' + (MARRIAGE_PLANS[p.marriagePlans] || esc(p.marriagePlans)) + '</p></div>';
+    if (p.marriagePlans) html += '<div class="box"><h4>' + esc(p.name) + '’s marriage intentions</h4><div class="chips"><span class="chip' + ((p.intent === 'friends' || p.intent === 'both') ? ' hi' : '') + '">Chatting</span><span class="chip">Family</span><span class="chip' + ((p.intent === 'marriage' || p.intent === 'both') ? ' hi' : '') + '">Marriage</span></div>' + (p.about ? '<p style="margin-top:8px">"' + esc(bio3(p.about)) + '"</p>' : '') + '<p style="margin-top:8px">' + (MARRIAGE_PLANS[p.marriagePlans] || esc(p.marriagePlans)) + '</p></div>';
     if (p.faith && p.faith.length) html += '<div class="box"><h4>My Faith</h4><div class="chips">' + p.faith.map(function (t) { return '<span class="chip">' + (FAITH_ICONS[t] || '') + ' ' + esc(t) + '</span>'; }).join('') + '</div></div>';
     if (p.familyPlans || p.relocationPlans || p.polygamy) html += '<div class="box"><h4>Future plans</h4><div class="chips">' + (p.familyPlans ? '<span class="chip">' + (FAMILY_PLANS[p.familyPlans] || esc(p.familyPlans)) + '</span>' : '') + (p.relocationPlans ? '<span class="chip">' + (RELOCATION_PLANS[p.relocationPlans] || esc(p.relocationPlans)) + '</span>' : '') + (p.polygamy ? '<span class="chip">' + (POLYGAMY[p.polygamy] || esc(p.polygamy)) + '</span>' : '') + '</div></div>';
     if (p.int && p.int.length) html += '<div class="box"><h4>Interests</h4><div class="chips">' + p.int.map(function (i) { return '<span class="chip">' + (INTEREST_ICONS[i] || '') + ' ' + esc(i) + '</span>'; }).join('') + '</div></div>';
     if (p.personality && p.personality.length) html += '<div class="box"><h4>Personality</h4><div class="chips">' + p.personality.map(function (t) { return '<span class="chip">' + (PERSONALITY_ICONS[t] || '') + ' ' + esc(t) + '</span>'; }).join('') + '</div></div>';
     if (p.edu || p.job) html += '<div class="box"><h4>Education and career</h4><div class="chips">' + (p.edu ? '<span class="chip">🎓 ' + esc(p.edu) + '</span>' : '') + (p.job ? '<span class="chip">💼 ' + esc(p.job) + '</span>' : '') + '</div></div>';
     if (p.langs || p.grewUp || p.nationality || p.ethnicity) html += '<div class="box"><h4>Languages and ethnicity</h4><div class="chips">' + (p.langs || '').split(/,/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (l) { return '<span class="chip">' + langFlag(l) + ' ' + esc(l) + '</span>'; }).join('') + (p.grewUp ? '<span class="chip">Grew up in ' + esc(p.grewUp) + '</span>' : '') + (p.nationality ? '<span class="chip">' + esc(p.nationality) + '</span>' : '') + (p.ethnicity ? '<span class="chip">' + esc(p.ethnicity) + '</span>' : '') + '</div></div>';
-    if (p.about) html += '<div class="box"><h4>Bio</h4><p>' + esc(p.about) + '</p></div>';
+    if (p.about) html += '<div class="box"><h4>Bio</h4><p>' + esc(bio3(p.about)) + '</p></div>';
     html += '<div class="box"><h4>Verified profile</h4>' + (p.ver === 2 ? '<p>✓ Your main photo has been verified.</p><p>✓ Your age has been verified.</p><p>✓ Your photo and video have been verified.</p>' : (p.ver === 1 ? '<p>Your verification is under review.</p>' : '<p>Your profile is not verified yet.</p><button class="btn" data-act="verify">Verify your profile</button>')) + '</div>';
     html += '<button class="btn block" data-act="shareme" style="margin-top:12px">' + ic('send') + ' Share profile</button>';
     html += '<button class="btn block" data-act="boost" style="margin-top:8px;background:#0E9F8A;color:#fff">Boost my profile</button>';
+    html += ((me.boostUntil && me.boostUntil > Date.now()) ? '<p class="demo-note" style="margin-top:8px">⚡ Boosted ✓ — ' + boostLeftTxt(me.boostUntil) + ' left</p>' : (boostNextTxt() ? '<p class="demo-note" style="margin-top:8px">' + boostNextTxt() + '</p>' : ''));
     return html;
   }
   function myEditHTML() {
@@ -1139,7 +1179,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     html += '<button class="btn block" data-act="editme" style="margin-top:8px">Add or change photos</button>';
     if ((me.photos || []).length < 3) html += '<p class="demo-note">3 photos are required — add them in Edit Profile → My photos.</p>';
     html += '<h2 class="t" style="margin-top:16px">Video</h2><div class="box" style="text-align:center;padding:24px 12px"><div style="font-size:32px">▶️</div><p style="color:var(--muted)">Verify with a short video — for admin review only, not shown on your profile.</p>' + (me.ver === 1 ? '<p style="color:var(--muted);font-size:13px">Under review — we are checking your verification.</p>' : '<button class="btn" data-act="verify">Record a video</button>') + '</div>';
-    html += '<h2 class="t" style="margin-top:16px">Voice intro</h2><div class="box"><button class="btn block" data-act="voiceintro">🎙️ Record an intro</button><p class="demo-note" style="margin-top:8px">Voice intro is coming soon.</p></div>';
+    html += voiceIntroEditHTML();
     html += '<h2 class="t" style="margin-top:16px">Profile features</h2><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="color:#B8860B">Gold member badge</b><div style="color:var(--muted);font-size:13px">Show Gold member badge on profile</div></div>' + (me.gold ? '<span style="background:#B8860B;color:#fff;font-size:13px;font-weight:700;padding:3px 8px;border-radius:99px">★ Gold</span>' : '<button class="btn ghost" data-act="gold" style="font-size:13px">Not a Gold member — Get Gold</button>') + '</div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div><b>Verified badge ' + (me.ver === 2 ? '✓' : '') + '</b><div style="color:var(--muted);font-size:13px">' + (me.ver === 2 ? 'Your photo, video and age have been verified.' : 'Your photo, video and age have not been verified yet.') + '</div>' + (me.ver === 1 ? '<p style="color:var(--muted);font-size:13px;margin-top:8px">Under review — we are checking your verification.</p>' : (me.ver !== 2 ? '<button class="btn" data-act="verify" style="margin-top:8px">Verify now</button>' : '')) + '</div></div>';
     html += '<button class="btn block" data-act="editme" style="margin-top:16px">✏️ Edit Profile</button>';
     return html;
@@ -1236,13 +1276,13 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     s += likedActed.length ? '<div class="grid2">' + likedActed.slice(0, 4).map(function (p) { return gcardHtml(p, '', '', true); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">Send a compliment with your like — tap ✨ on a profile while you decide.</p>';
     if (!me.gold) {
       s += '<div class="box" style="margin-top:12px"><h4>See who likes you</h4><p>Gold members see everyone who liked them.</p><button class="btn" data-act="gold">Get Gold — $5/month</button></div>';
-      s += '<div class="box" style="margin-top:12px"><h4>Get more visits and likes</h4><p>We\'ll show your profile to more people for 3 hours.</p><button class="btn" data-act="gold">Get Gold</button></div>';
+      s += '<div class="box" style="margin-top:12px"><h4>Get more visits and likes</h4><p>Boost your profile for 24 hours — free, once a week.</p>' + ((me.boostUntil && me.boostUntil > Date.now()) ? '<p><b>Boosted ✓</b> — ' + boostLeftTxt(me.boostUntil) + ' left.</p><button class="btn" data-act="boost">Boost again</button>' : '<button class="btn" data-act="boost">Boost for 24 hours — free</button>') + '</div>';
     } else {
       var inF = ly.filter(function (p) { return passesFilters(p, { f: S.f, fg: S.fg, fmode: 'gold' }); });
       var outF = ly.filter(function (p) { return inF.indexOf(p) === -1; });
       s += '<h2 class="t">Likes in your filters (' + pd(inF.length) + ')</h2>';
       s += inF.length ? '<div class="grid2">' + inF.map(function (p) { return gcardHtml(p); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No likes just yet. They\'ll appear here when you get them.</p>';
-      s += '<div class="box" style="margin-top:12px"><h4>Get more visits and likes</h4><p>We\'ll show your profile to more people for 3 hours.</p>' + ((me.boostUntil && me.boostUntil > Date.now()) ? '<p><b>Boosted ✓</b> — ' + boostLeftTxt(me.boostUntil) + ' left.</p><button class="btn" data-act="boost">Boost again</button>' : '<button class="btn" data-act="boost">Boost for 3 hours</button>') + '</div>';
+      s += '<div class="box" style="margin-top:12px"><h4>Get more visits and likes</h4><p>We\'ll show your profile to more people for 24 hours.</p>' + ((me.boostUntil && me.boostUntil > Date.now()) ? '<p><b>Boosted ✓</b> — ' + boostLeftTxt(me.boostUntil) + ' left.</p><button class="btn" data-act="boost">Boost again</button>' : '<button class="btn" data-act="boost">Boost for 24 hours</button>') + '</div>';
       s += '<h2 class="t">All other likes (' + pd(outF.length) + ')</h2>';
       s += outF.length ? '<div class="grid2">' + outF.map(function (p) { return gcardHtml(p, '<div class="pmeta">' + agoTxt(S.likedAt[p.id]) + '</div>'); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No other likes.</p>';
     }
@@ -1288,7 +1328,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     var wfHold = (me.g === 'm' && p.g === 'f' && p.womenFirst && !m.msgs.some(function (x) { return x.f === 'them'; }));
     var l = document.createElement('div'); l.className = 'layer'; l.setAttribute('role', 'dialog'); l.setAttribute('aria-label', 'Chat with ' + p.name);
     l.innerHTML = '<div class="chead"><button class="icon-btn" data-act="chatclose" aria-label="Back">' + ic('back', 'flip') + '</button><div class="ph">' + photo(p) + '</div><div class="nm">' + esc(p.name) + (p.ver ? ' <span class="vbadge" style="display:inline-grid">' + ic('check') + '</span>' : '') + '<small>' + (p.online ? 'Online' : 'Active a while ago') + '</small></div>' +
-      (API.features.calls ? '<button class="icon-btn" data-act="call" data-k="voice" data-id="' + id + '" aria-label="Voice call">' + ic('phone') + '</button><button class="icon-btn" data-act="call" data-k="video" data-id="' + id + '" aria-label="Video call">' + ic('video') + '</button>' : '') +
+      (API.features.calls ? '<button class="icon-btn" data-act="call" data-k="voice" data-id="' + id + '" aria-label="Voice call">' + ic('phone') + '</button>' : '') +
       '<button class="icon-btn" data-act="reportmenu" data-id="' + id + '" aria-label="More">' + ic('dots') + '</button></div>' +
       '<div class="banner" id="cban">' + ic('shield') + '<div>For your safety: do not share your personal number, address or money. Report suspicious behaviour.</div></div>' +
       '<div class="msgs" id="msgs" aria-live="polite"></div><div id="cwarn"></div>' +
@@ -1376,9 +1416,62 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       toast('Recording started — tap the mic again to stop');
     }).catch(function () { toast('Could not access the microphone'); });
   }
+  /* ---------- voice intro recording (own profile only, max 30 s) ----------
+     Clones the chat voice-message recorder (toggleRec): MediaRecorder,
+     30 s auto-stop, upload via API.voiceIntroUpload (hamdam-voice bucket,
+     /media fallback), then register via API.voiceIntro. One intro per user;
+     re-recording replaces it, Delete clears it. */
+  var introRec = null, introChunks = [], introStart = 0, introTimer = null;
+  var introAudio = null;
+  function stopIntroAudio() { if (introAudio) { try { introAudio.pause(); } catch (e) {} introAudio = null; } document.querySelectorAll('[data-act="playintro"]').forEach(function (el) { if (el.dataset.label) el.textContent = el.dataset.label; }); }
+  function toggleIntroAudio(url, el) {
+    if (introAudio && !introAudio.paused && introAudio.src === url) { stopIntroAudio(); return; }
+    stopIntroAudio();
+    introAudio = new Audio(url);
+    introAudio.onended = function () { stopIntroAudio(); };
+    introAudio.play().catch(function () { toast('Could not play the voice intro'); introAudio = null; });
+    if (el) el.textContent = '⏸ Playing…';
+  }
+  function startIntroRec() {
+    if (introRec) return;
+    if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('This browser does not support voice recording'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      introChunks = []; introStart = Date.now();
+      introRec = new MediaRecorder(st);
+      introRec.ondataavailable = function (e) { if (e.data && e.data.size) introChunks.push(e.data); };
+      introRec.onstop = function () {
+        st.getTracks().forEach(function (tr) { tr.stop(); });
+        var dur = Math.max(1, Math.min(30, Math.round((Date.now() - introStart) / 1000)));
+        var blob = new Blob(introChunks, { type: (introRec && introRec.mimeType) || 'audio/webm' });
+        introRec = null; if (introTimer) { clearInterval(introTimer); introTimer = null; }
+        uploadIntroBlob(blob, dur);
+      };
+      introRec.start();
+      if (app.querySelector('.sheet-panel')) myProfile();
+      introTimer = setInterval(function () {
+        var el = document.getElementById('intro-rec-t'); if (el) el.textContent = durTxt(Math.floor((Date.now() - introStart) / 1000)) + ' / 0:30';
+        if (Date.now() - introStart >= 30000) stopIntroRec();
+      }, 500);
+      toast('Recording your intro — up to 30 seconds');
+    }).catch(function () { toast('Could not access the microphone'); });
+  }
+  function stopIntroRec() { if (introRec && introRec.state !== 'inactive') { try { introRec.stop(); } catch (e) {} } }
+  function uploadIntroBlob(blob, dur) {
+    var r = new FileReader();
+    r.onload = function () {
+      toast('Uploading your intro…');
+      var up = API.voiceIntroUpload ? API.voiceIntroUpload(r.result) : API.media(r.result);
+      up.then(function (url) { return API.voiceIntro ? API.voiceIntro(url, dur) : Promise.resolve({ voiceIntro: { url: url, dur: dur } }); }).then(function (res) {
+        me.voiceIntro = (res && res.voiceIntro) || { url: url, dur: dur, t: Date.now() };
+        saveMe(); if (app.querySelector('.sheet-panel')) myProfile(); toast('Voice intro saved ✓');
+      }).catch(function (e) { toast(errText(e)); if (app.querySelector('.sheet-panel')) myProfile(); });
+    };
+    r.readAsDataURL(blob);
+  }
+  function deleteIntro() { me.voiceIntro = null; saveMe(); if (app.querySelector('.sheet-panel')) myProfile(); toast('Voice intro deleted'); }
   function chatClose() { stopRec(); var l = app.querySelector('.layer'); if (l) l.remove(); S.chat = 0; endCall(true); render(); }
   var callTimer = null;
-  /* ---------- real voice/video calls (WebRTC, peer-to-peer) ----------
+  /* ---------- real voice calls (WebRTC, peer-to-peer) ----------
      Signalling: POST /api/call/signal + the /events poll (offer/answer/
      ice/end, matched users only). Media is peer-to-peer via Google's
      public STUN servers. One RTCPeerConnection per call.
@@ -1415,10 +1508,11 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     } catch (e) {}
   }
   function callSetState(t) { var el = document.getElementById('callstate'); if (el) el.textContent = t; }
+  var callElapsed = 0;
   function callStartTimer() {
     if (callTimer) clearInterval(callTimer);
-    var s = 0;
-    callTimer = setInterval(function () { s++; var el = document.getElementById('calltime'); if (el) el.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }, 1000);
+    var s = 0; callElapsed = 0;
+    callTimer = setInterval(function () { s++; callElapsed = s; var el = document.getElementById('calltime'); if (el) el.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }, 1000);
   }
   function callTeardown() {
     ringStop();
@@ -1429,20 +1523,32 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       call = null;
     }
     if (callTimer) { clearInterval(callTimer); callTimer = null; }
+    callElapsed = 0;
     var co = app.querySelector('.callov'); if (co) co.remove();
   }
+  var callEndT = null;
+  function callEndedOverlay(title, sub) {
+    var old = app.querySelector('.callov'); if (old) old.remove();
+    var o = document.createElement('div'); o.className = 'callov'; o.setAttribute('role', 'status');
+    o.innerHTML = '<div style="text-align:center"><b style="font-size:20px">' + esc(title) + '</b>' + (sub ? '<div style="color:var(--muted);margin-top:6px">' + esc(sub) + '</div>' : '') + '</div>';
+    app.appendChild(o);
+    if (callEndT) clearTimeout(callEndT);
+    callEndT = setTimeout(function () { var c2 = app.querySelector('.callov'); if (c2) c2.remove(); }, 2500);
+  }
   function callSignal(id, kind, payload) { if (API.callSignal) return API.callSignal(id, kind, payload); return Promise.reject({ code: 'not_supported' }); }
-  function endCall(notify) {
+  function endCall(notify, msg) {
     if (!call) { callTeardown(); return; }
-    var id = call.id; callTeardown();
+    var id = call.id, nm = (byId(id) || {}).name || '', wasActive = call.state === 'active', dur = wasActive && callElapsed ? durTxt(callElapsed) : '';
+    callTeardown();
     if (notify) callSignal(id, 'end', null).catch(function () {});
-    toast('Call ended');
+    callEndedOverlay(msg || 'Call ended', (nm ? nm : '') + (dur ? ' · ' + dur : ''));
   }
   function declineCall() {
     if (!call) { callTeardown(); return; }
-    var id = call.id; callTeardown();
+    var id = call.id, nm = (byId(id) || {}).name || '';
+    callTeardown();
     callSignal(id, 'end', null).catch(function () {});
-    toast('Call declined');
+    callEndedOverlay('Call declined', nm);
   }
   function callScreen(p, kind, state, withVideo) {
     var old = app.querySelector('.callov'); if (old) old.remove();
@@ -1488,8 +1594,8 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       return pc.createOffer().then(function (off) { return pc.setLocalDescription(off).then(function () { return callSignal(id, 'offer', { sdp: off.sdp, type: 'offer' }); }); });
     }).then(function () {
       if (!call || call.id !== id) return;
-      call.ringT = setTimeout(function () { if (call && call.state === 'ringing') { endCall(true); toast('No answer'); } }, 45000);
-    }).catch(function () { if (call && call.id === id) callTeardown(); toast('Could not start the call. Check camera and microphone permissions and try again.'); });
+      call.ringT = setTimeout(function () { if (call && call.state === 'ringing') { endCall(true, 'No answer'); } }, 45000);
+    }).catch(function () { if (call && call.id === id) callTeardown(); toast('Could not start the call. Check microphone permission and try again.'); });
   }
   function acceptCall() {
     ringStop();
@@ -1505,7 +1611,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       var pc = callMakePc(id); call.pc = pc;
       stream.getTracks().forEach(function (tr) { pc.addTrack(tr, stream); });
       return pc.setRemoteDescription(new RTCSessionDescription(offer)).then(function () { callFlushIce(); return pc.createAnswer(); }).then(function (ans) { return pc.setLocalDescription(ans).then(function () { return callSignal(id, 'answer', { sdp: ans.sdp, type: 'answer' }); }); }).then(function () { if (call && call.id === id) { call.state = 'active'; callSetState(kind === 'video' ? 'Video call' : 'Voice call'); callStartTimer(); } });
-    }).catch(function () { if (call && call.id === id) callTeardown(); toast('Could not access the camera or microphone. Check permissions and try again.'); });
+    }).catch(function () { if (call && call.id === id) callTeardown(); toast('Could not access the microphone. Check permissions and try again.'); });
   }
   function toggleMute(b) {
     if (!call || !call.stream) return;
@@ -1541,9 +1647,10 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       if (call.pc) { if (call.pc.remoteDescription) call.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {}); else call.pendIce.push(cand); }
       else if (call.state === 'incoming') call.pendIce.push(cand);
     } else if (e.kind === 'end') {
-      var wasRinging = call.state === 'ringing', wasIncoming = call.state === 'incoming';
+      var wasRinging = call.state === 'ringing', wasIncoming = call.state === 'incoming', wasActive = call.state === 'active';
+      var nm2 = (byId(id) || {}).name || '', d2 = wasActive && callElapsed ? durTxt(callElapsed) : '';
       callTeardown();
-      toast(wasRinging ? 'Call declined' : wasIncoming ? 'Caller cancelled' : 'Call ended');
+      callEndedOverlay(wasRinging ? 'Call declined' : wasIncoming ? 'Missed call' : 'Call ended', (nm2 ? nm2 : '') + (d2 ? ' · ' + d2 : ''));
     }
   }
 
@@ -1555,7 +1662,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
     var tr = activeTravel();
     var myph = (me.photos && me.photos.length) ? '<img src="' + me.photos[0] + '" alt=""' + (me.blur ? ' class="blurred"' : '') + ' style="width:100%;height:100%;object-fit:cover">' : art(mine);
     var vs = me.ver === 2 ? '<span class="vstate ok">' + ic('check') + ' Verified</span>' : me.ver === 1 ? '<span class="vstate">Under review…</span>' : '<span class="vstate">Not verified</span>';
-    var s = '<div class="scroll"><div class="meprof"><div style="position:relative;flex:none"><div class="ph" role="button" tabindex="0" aria-label="View my photo" data-act="viewmyphoto" style="width:110px;height:110px;cursor:pointer">' + myph + '</div>' + (me.ver === 2 ? '<span class="vbadge" style="position:absolute;right:6px;bottom:6px;border:2px solid var(--surface);z-index:2">' + ic('check') + '</span>' : '') + '</div><div style="flex:1;min-width:0"><div class="pname" role="button" tabindex="0" data-act="myprofile" style="color:var(--ink);cursor:pointer">' + esc(me.name) + (me.lastName ? ' ' + esc(me.lastName) : '') + ', ' + pd(me.age) + '</div><div style="color:var(--muted)">' + (me.country ? (flagOf(me.country) ? flagOf(me.country) + ' ' : '') + esc(me.country) : '') + (tr ? ' · ✈ Travelling in ' + esc(tr.city) + ', ' + (flagOf(tr.country) ? flagOf(tr.country) + ' ' : '') + esc(tr.country) : '') + (me.job ? ' · ' + esc(me.job) : '') + '</div>' + (me.about ? '<p style="margin:8px 0 0">' + esc(me.about) + '</p>' : '') + '<div style="margin-top:6px">' + vs + '</div></div><div style="display:flex;align-content:start"><button class="btn" data-act="editme" style="background:linear-gradient(135deg,#1877F2,#E91E63);border:0;box-shadow:0 6px 18px rgba(233,30,99,.35);padding:10px 14px;font-size:15px;white-space:nowrap">✏️ Edit Profile</button></div></div>';
+    var s = '<div class="scroll"><div class="meprof"><div style="position:relative;flex:none"><div class="ph" role="button" tabindex="0" aria-label="View my photo" data-act="viewmyphoto" style="width:110px;height:110px;cursor:pointer">' + myph + '</div>' + (me.ver === 2 ? '<span class="vbadge" style="position:absolute;right:6px;bottom:6px;border:2px solid var(--surface);z-index:2">' + ic('check') + '</span>' : '') + '</div><div style="flex:1;min-width:0"><div class="pname" role="button" tabindex="0" data-act="myprofile" style="color:var(--ink);cursor:pointer">' + esc(me.name) + (me.lastName ? ' ' + esc(me.lastName) : '') + ', ' + pd(me.age) + '</div><div style="color:var(--muted)">' + (me.country ? (flagOf(me.country) ? flagOf(me.country) + ' ' : '') + esc(me.country) : '') + (tr ? ' · ✈ Travelling in ' + esc(tr.city) + ', ' + (flagOf(tr.country) ? flagOf(tr.country) + ' ' : '') + esc(tr.country) : '') + (me.job ? ' · ' + esc(me.job) : '') + '</div>' + (me.about ? '<p style="margin:8px 0 0">' + esc(bio3(me.about)) + '</p>' : '') + '<div style="margin-top:6px">' + vs + '</div></div><div style="display:flex;align-content:start"><button class="btn" data-act="editme" style="background:linear-gradient(135deg,#1877F2,#E91E63);border:0;box-shadow:0 6px 18px rgba(233,30,99,.35);padding:10px 14px;font-size:15px;white-space:nowrap">✏️ Edit Profile</button></div></div>';
     s += profileCompleteHTML();
     if (me.ver !== 2) s += '<button class="btn block" style="margin-top:12px" data-act="verify" ' + (me.ver === 1 ? 'disabled' : '') + '>' + ic('shield') + ' Verify your profile</button>';
     
@@ -1768,7 +1875,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
   }
   function goldSheet() {
     if (me.goldEnabled === false) { sheet('<h3>Hamdam Gold</h3><div class="goldcard"><b>Gold — coming soon</b><span>Gold is coming soon. Check back later.</span></div><div class="row2" style="margin-top:12px"><button class="btn ghost" data-act="closesheet">OK</button></div>'); return; }
-    sheet('<h3>Hamdam Gold</h3><div class="goldcard"><b>More people. More matches.</b><span>' + (API.demo ? 'Test preview. No money is charged.' : (me.goldPromo ? 'FREE until 1 January 2027 — then $5/month. For more likes and other features.' : 'Gold — $5/month. For more likes and other features.')) + '</span></div><div class="box" style="margin-top:12px"><ul class="why" style="margin:0">' + ['See who likes you', 'Rewind to the previous card', 'Special likes included in your daily likes', 'Your profile shown to more people', 'Boost your profile'].map(function (t) { return '<li>' + ic('check') + '<span>' + t + '</span></li>'; }).join('') + '</ul><p style="margin:10px 0 0">' + (me.goldPromo ? '<b>FREE</b> until 1 January 2027, then <b>$5</b> for 30 days of Gold. One payment, no subscription.' : '<b>$5</b> for 30 days of Gold. One payment, no subscription.') + '</p></div><div class="row2" style="margin-top:12px"><button class="btn" data-act="goldon">' + (me.gold ? 'Active ✓' : (API.demo ? 'Start the trial' : 'Get Gold')) + '</button><button class="btn ghost" data-act="closesheet">Later</button></div>');
+    sheet('<h3>Hamdam Gold</h3><div class="goldcard"><b>More people. More matches.</b><span>' + (API.demo ? 'Test preview. No money is charged.' : (me.goldPromo ? 'FREE until 1 January 2027 — then $5/month. For more likes and other features.' : 'Gold — $5/month. For more likes and other features.')) + '</span></div><div class="box" style="margin-top:12px"><ul class="why" style="margin:0">' + ['See who likes you', 'Rewind to the previous card', 'Special likes included in your daily likes', 'Your profile shown to more people'].map(function (t) { return '<li>' + ic('check') + '<span>' + t + '</span></li>'; }).join('') + '</ul><p style="margin:10px 0 0">' + (me.goldPromo ? '<b>FREE</b> until 1 January 2027, then <b>$5</b> for 30 days of Gold. One payment, no subscription.' : '<b>$5</b> for 30 days of Gold. One payment, no subscription.') + '</p></div><div class="row2" style="margin-top:12px"><button class="btn" data-act="goldon">' + (me.gold ? 'Active ✓' : (API.demo ? 'Start the trial' : 'Get Gold')) + '</button><button class="btn ghost" data-act="closesheet">Later</button></div>');
   }
   function blockedSheet() {
     var ids = (S.blockedUsers && S.blockedUsers.length ? S.blockedUsers : Object.keys(S.blocked).map(function (k) { return { id: +k, name: (byId(+k) || {}).name || '' }; }).filter(function (x) { return x.name; }));
@@ -2091,7 +2198,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
         var lastH = S.history.length ? S.history[S.history.length - 1] : 0; if (lastH) { var mmH = S.matches[lastH]; if (mmH && mmH.msgs && mmH.msgs.length) { toast('This match already has messages and cannot be rewound'); break; } }
         API.undo().then(function (r) { var last = r && r.id; if (last) { var mm = S.matches[last]; if (mm && mm.msgs && mm.msgs.length) { render(); toast('This match already has messages and cannot be rewound'); } else { delete S.acted[last]; S.history = S.history.filter(function (x) { return x !== last; }); delete S.matches[last]; render(); toast('Brought back'); } } else toast('Nothing to rewind'); }).catch(function (e) { toast(errText(e)); });
         break;
-      case 'open': openProfile(id); break;       case 'viewphoto': photoViewer(id, 0); break;       case 'viewmyphoto': viewMyPhoto(+(b.dataset.i || 0)); break;       case 'myphprev': viewMyPhoto((v || 0) - 1); break;       case 'myphnext': viewMyPhoto((v || 0) + 1); break;       case 'myprofile': myProfile(); break;       case 'myproftab': S.myProfTab = v; myProfile(); break;       case 'voiceintro': toast('Voice intro is coming soon'); break;       case 'phprev': photoViewer(id, (v || 0) - 1); break;       case 'phnext': photoViewer(id, (v || 0) + 1); break;       case 'phclose': var pvEl = app.querySelector('.phview'); if (pvEl) pvEl.remove(); break;
+      case 'open': openProfile(id); break;       case 'viewphoto': photoViewer(id, 0); break;       case 'viewmyphoto': viewMyPhoto(+(b.dataset.i || 0)); break;       case 'myphprev': viewMyPhoto((v || 0) - 1); break;       case 'myphnext': viewMyPhoto((v || 0) + 1); break;       case 'myprofile': myProfile(); break;       case 'myproftab': S.myProfTab = v; myProfile(); break;       case 'voiceintro': startIntroRec(); break;       case 'intro-stop': stopIntroRec(); break;       case 'intro-del': deleteIntro(); break;       case 'playintro': var _pp = byId(id); if (_pp && _pp.voiceIntro && _pp.voiceIntro.url) toggleIntroAudio(_pp.voiceIntro.url, b); break;       case 'phprev': photoViewer(id, (v || 0) - 1); break;       case 'phnext': photoViewer(id, (v || 0) + 1); break;       case 'phclose': var pvEl = app.querySelector('.phview'); if (pvEl) pvEl.remove(); break;
       case 'closesheet': closeSheet(); break;
       case 'filters': filtersSheet(); break;
       case 'revealfilters': if (!me.gold) { goldSheet(); break; } revealSheet(id); break;
@@ -2118,7 +2225,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
       case 'unblock': API.unblock(id).catch(function (e) { toast(errText(e)); }); delete S.blocked[id]; S.blockedUsers = (S.blockedUsers || []).filter(function (x) { return x.id !== id; }); closeSheet(); blockedSheet(); toast('Unblocked'); refreshData().then(render).catch(function () {}); break;
       case 'gold': goldSheet(); break;
       case 'goldon': if (me.gold) { closeSheet(); break; } startGold(function () { closeSheet(); render(); }); break;
-      case 'boost': if (!me.gold) { goldSheet(); break; } if (me.boostUntil && me.boostUntil > Date.now()) { toast('Already boosted — ' + boostLeftTxt(me.boostUntil) + ' left'); break; } API.boost().then(function (r) { if (r && r.until) { me.boostUntil = r.until; saveMe(); } if (r && r.active) { toast('Already boosted — ' + boostLeftTxt(r.until) + ' left'); } else { toast('Boosted for 3 hours ✓'); } render(); }).catch(function (e) { toast(errText(e)); }); break;
+      case 'boost': if (me.boostUntil && me.boostUntil > Date.now()) { toast('Already boosted — ' + boostLeftTxt(me.boostUntil) + ' left'); break; } API.boost().then(function (r) { if (r && r.until) { me.boostUntil = r.until; if (r.nextAt) me.boostLastAt = r.nextAt - 7 * 86400000; saveMe(); } if (r && r.active) { toast('Already boosted — ' + boostLeftTxt(r.until) + ' left'); } else { toast('Boosted for 24 hours ✓'); } render(); }).catch(function (e) { if (e && e.code === 'boost_cooldown' && e.nextAt) toast('Next free Boost: ' + new Date(e.nextAt).toLocaleDateString()); else toast(errText(e)); }); break;
       case 'mchat': chatOpen(id); break;
       case 'notifopen': closeSheet(); if (!byId(id) || (v !== 'open' && !S.matches[id])) { toast('That chat is no longer available.'); break; } if (v === 'open') openProfile(id); else chatOpen(id); break;
       case 'mclose': var mm = app.querySelector('.match'); if (mm) mm.remove(); break;
