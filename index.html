@@ -986,6 +986,39 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#111116!importan
 #app .tab[aria-current="page"] svg{color:var(--ink)!important;background:transparent!important;background-image:none!important;box-shadow:none!important;transform:none!important;animation:none!important}
 #app .tab:nth-child(n)[aria-current="page"] svg{background:transparent!important;background-image:none!important;box-shadow:none!important}
 #app a{color:var(--ink)!important}
+
+/* ===== 3D BORDERS v10 — every place checked (Hamid 2026-12-12) ===== */
+:root{--b3d:#d8dbe2;--b3d-hi:rgba(255,255,255,.95);--b3d-lo:rgba(20,22,26,.10);--b3d-sh:0 1px 2px rgba(20,22,26,.06),0 6px 16px rgba(20,22,26,.07),inset 0 1px 0 var(--b3d-hi),inset 0 -1px 0 var(--b3d-lo)}
+html[data-theme="dark"]{--b3d:#343642;--b3d-hi:rgba(255,255,255,.14);--b3d-lo:rgba(0,0,0,.45);--b3d-sh:0 1px 2px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 var(--b3d-hi),inset 0 -1px 0 var(--b3d-lo)}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--b3d:#343642;--b3d-hi:rgba(255,255,255,.14);--b3d-lo:rgba(0,0,0,.45);--b3d-sh:0 1px 2px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 var(--b3d-hi),inset 0 -1px 0 var(--b3d-lo)}}
+/* cards / boxes / lists / sheets */
+#app .box,#app .card,#app .goldcard,#app .meprof,#app .set-list,#app .set-head,#app .esec,#app .mini,#app .xcard,#app .gcard,#app .crow,#app .banner,#app .empty,#app .demo-note,#app .feat>div,#app .sheet,#app .modal,#app .pop,#app .menu-card,#app .prof-card,#app .chatcard{border:1px solid var(--b3d)!important;box-shadow:var(--b3d-sh)!important}
+#app .set-list .srow,#app .set-list summary.srow{border-bottom:1px solid var(--b3d)!important;box-shadow:inset 0 1px 0 var(--b3d-hi)!important}
+#app .set-list .srow:last-child,#app .set-list details.srowd:last-child{border-bottom:0!important}
+#app .linkrow,#app .setrow,#app .esec-h{border:1px solid var(--b3d)!important;box-shadow:var(--b3d-sh)!important}
+#app .bub.them{border:1px solid var(--b3d)!important;box-shadow:var(--b3d-sh)!important}
+#app .bub.me{border:1px solid rgba(0,0,0,.35)!important;box-shadow:0 4px 12px rgba(20,22,26,.18),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.35)!important}
+/* inputs / fields */
+#app input,#app textarea,#app select,#app .field input,#app .field textarea,#app .field select{border:1px solid var(--b3d)!important;box-shadow:inset 0 2px 4px rgba(20,22,26,.06),inset 0 1px 0 var(--b3d-hi),0 1px 0 var(--b3d-hi)!important}
+#app input:focus,#app textarea:focus,#app select:focus{border-color:#9aa0ad!important;box-shadow:inset 0 2px 4px rgba(20,22,26,.06),0 0 0 3px rgba(20,22,26,.08)!important;outline:0!important}
+/* buttons / chips / choices */
+#app .btn{border:1px solid rgba(0,0,0,.4)!important;box-shadow:0 4px 12px rgba(20,22,26,.20),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.30)!important}
+#app .btn:active{box-shadow:0 1px 4px rgba(20,22,26,.20),inset 0 2px 4px rgba(0,0,0,.25)!important;transform:translateY(1px)}
+#app .btn.ghost,#app .btn.alt,#app .chip,#app .pick,#app .tagrow button,#app .choice button,#app .ice button,#app .langsug,#app .seg,#app .seg3{border:1px solid var(--b3d)!important;box-shadow:var(--b3d-sh)!important}
+#app .seg button[aria-pressed="true"],#app .seg3 button.on{border:1px solid var(--b3d)!important;box-shadow:0 2px 8px rgba(20,22,26,.14),inset 0 1px 0 var(--b3d-hi)!important}
+#app .icon-btn,#app .set-back{border:1px solid var(--b3d)!important;box-shadow:var(--b3d-sh)!important}
+#app .act,#app .xcomp,#app .deckbtn,#app .roundbtn{border:1px solid var(--b3d)!important;box-shadow:0 6px 18px rgba(20,22,26,.16),inset 0 1px 0 var(--b3d-hi),inset 0 -2px 0 var(--b3d-lo)!important}
+#app .ph,#app .avatar,#app .set-head .ph{border:1px solid var(--b3d)!important;box-shadow:var(--b3d-sh)!important}
+#app .sw span{border:1px solid var(--b3d)!important;box-shadow:inset 0 1px 3px rgba(20,22,26,.15),0 1px 0 var(--b3d-hi)!important}
+/* bottom nav + header */
+#app .tabs{border-top:1px solid var(--b3d)!important;box-shadow:0 -6px 20px rgba(20,22,26,.08),inset 0 1px 0 var(--b3d-hi)!important}
+#app .top{border-bottom:1px solid var(--b3d)!important;box-shadow:0 4px 14px rgba(20,22,26,.05),inset 0 -1px 0 var(--b3d-hi)!important}
+/* login glassy 3D */
+.auth-card{border:1px solid rgba(255,255,255,.45)!important;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.35)!important}
+.auth-card input,.auth-onb input{border:1px solid rgba(255,255,255,.40)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(255,255,255,.15)!important}
+.auth-card .btn,.auth-onb .btn{border:1px solid rgba(255,255,255,.35)!important;box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.30)!important}
+.auth-tabs,.auth-side .pill,.gauth button{border:1px solid rgba(255,255,255,.40)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.40),0 6px 18px rgba(0,0,0,.30)!important}
+.codebox,.otp input{border:1px solid rgba(255,255,255,.45)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.40)!important}
 </style>
 <script>
 (function () {
