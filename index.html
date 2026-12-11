@@ -449,6 +449,20 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .auth-code-row.ok input { border-color: #31a24c !important; background: #e9f9ee; color: #157347; transform: translateY(-6px) scale(1.08); }
 .auth-ok-pop { display: grid; place-items: center; width: 96px; height: 96px; margin: 6px auto 14px; border-radius: 28px; background: linear-gradient(135deg, #31a24c, #1f7a38); color: #fff; font-size: 52px; font-weight: 900; box-shadow: 0 18px 40px rgba(49,162,76,.5), 0 0 0 10px rgba(49,162,76,.14); animation: otpSuccess .8s cubic-bezier(.2,.9,.3,1.35) both; }
 @media (prefers-reduced-motion: reduce) { .auth-code-row.checking input, .auth-ok-pop { animation: none; } }
+/* photo click: zoom in like video */
+.phview img, .hero img { animation: photoZoom .55s cubic-bezier(.2,.9,.3,1.15) both; }
+@keyframes photoZoom { from { transform: scale(.72); opacity: 0; border-radius: 36px; } to { transform: scale(1); opacity: 1; } }
+.ph img, .gal img { transition: transform .3s ease; cursor: pointer; }
+.ph img:active, .gal img:active { transform: scale(.94); }
+/* appearance settings */
+.theme-dots { display: flex; gap: 12px; padding: 6px 2px 2px; }
+.theme-dots button { width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
+.theme-dots button.on { border-color: var(--ink); transform: scale(1.18); }
+.seg3 { display: flex; gap: 8px; padding: 6px 2px 2px; }
+.seg3 button { flex: 1; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 10px 0; font: inherit; font-weight: 700; cursor: pointer; transition: transform .2s ease, border-color .2s ease; }
+.seg3 button.on { border-color: var(--brand); color: var(--brand); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .phview img, .hero img { animation: none; } }
+
 
 
 
@@ -1199,7 +1213,8 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
 
   /* ---------- dark mode ---------- */
   function isDark() { return me.theme === 'dark' || (!me.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
-  function applyTheme() { var r = document.documentElement; if (me.theme === 'dark') r.setAttribute('data-theme', 'dark'); else if (me.theme === 'light') r.setAttribute('data-theme', 'light'); else r.removeAttribute('data-theme'); }
+  function applyAppearance() { try { var r = document.documentElement; var c = lsGet('hamdam-themecolor'); if (c) r.style.setProperty('--brand', c); var t = lsGet('hamdam-textsize'); document.body.style.fontSize = t === 's' ? '14px' : t === 'l' ? '17px' : '15px'; var u = lsGet('hamdam-uistyle'); r.style.setProperty('--ui-r', u === 'crisp' ? '4px' : u === 'soft' ? '14px' : '22px'); } catch (e) {} }
+  function applyTheme() { applyAppearance(); var r = document.documentElement; if (me.theme === 'dark') r.setAttribute('data-theme', 'dark'); else if (me.theme === 'light') r.setAttribute('data-theme', 'light'); else r.removeAttribute('data-theme'); }
 
   /* ---------- main render ---------- */
   function unreadCount() { var n = 0; for (var k in S.matches) if (S.matches[k].unread) n += S.matches[k].unread; return n; }
@@ -2000,6 +2015,13 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     s += '<h2 class="t" style="margin-top:16px">Preferences</h2>' +
       '<div class="setrow"><div class="tx"><b>Dark mode</b><small>Turn on the dark appearance.</small></div><button class="btn alt" data-act="theme">' + (isDark() ? 'Active ✓' : 'Turn on') + '</button></div>' +
       '<button class="linkrow" data-act="notifs"><span>Notifications</span>' + ic('bell') + '</button>';
+    var _tc = lsGet('hamdam-themecolor') || '#7c3aed', _ts = lsGet('hamdam-textsize') || 'm', _ui = lsGet('hamdam-uistyle') || 'rounded';
+    s += '<h2 class="t" style="margin-top:16px">Appearance</h2><div class="box"><b>Theme colour</b><div class="theme-dots">' +
+      ['#7c3aed', '#1877F2', '#E91E63', '#31a24c', '#f59e0b'].map(function (c) { return '<button type="button" aria-label="Theme colour" data-act="themecolor" data-v="' + c + '" class="' + (_tc === c ? 'on' : '') + '" style="background:' + c + '"></button>'; }).join('') + '</div>' +
+      '<b style="display:block;margin-top:14px">Text size</b><div class="seg3">' +
+      [['s', 'Aa Small'], ['m', 'Aa Medium'], ['l', 'Aa Large']].map(function (x) { return '<button type="button" data-act="textsize" data-v="' + x[0] + '" class="' + (_ts === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<b style="display:block;margin-top:14px">UI style</b><div class="seg3">' +
+      [['rounded', 'Rounded'], ['soft', 'Soft'], ['crisp', 'Crisp']].map(function (x) { return '<button type="button" data-act="uistyle" data-v="' + x[0] + '" class="' + (_ui === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
     s += '<h2 class="t" style="margin-top:16px">About</h2>' +
       '<button class="linkrow" data-act="terms"><span>Terms of use</span>' + ic('chev') + '</button>' +
       '<button class="linkrow" data-act="privacy"><span>Privacy policy</span>' + ic('chev') + '</button>' +
@@ -2529,6 +2551,9 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       case 'authback': stopAuthResend(); S.auth = { step: 'contact', contact: S.auth && S.auth.contact }; saveAuth(); renderAuth(); break;
       case 'authresend': { var ct2 = S.auth && S.auth.contact; if (!ct2) break; if (authResending) break; authResending = true; var rbtn = b; rbtn.disabled = true; API.authStart(ct2).then(function (r) { authResending = false; S.auth.hint = r && r.devCode; S.auth.sentAt = Date.now(); saveAuth(); var b = app.querySelectorAll('#acoderow input'); for (var i = 0; i < b.length; i++) { b[i].value = ''; b[i].classList.remove('filled'); } var vb2 = document.getElementById('averifybtn'); if (vb2) vb2.disabled = true; if (b[0]) b[0].focus(); startAuthResend(); toast('Code sent again'); }).catch(function (e) { authResending = false; rbtn.disabled = false; toast(errText(e)); }); break; }
       case 'authsocial': { if (v === 'Google' && !API.demo && API.authOauth) { b.disabled = true; location.href = 'https://sbuuahzeaktzxmbynvjc.supabase.co/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/'); break; } var sn = document.getElementById('asocialnote'); if (sn) { sn.textContent = v + ' sign-in is not connected yet — coming soon.'; sn.classList.add('show'); } break; }
+      case 'themecolor': lsSet('hamdam-themecolor', v); applyAppearance(); render(); break;
+      case 'textsize': lsSet('hamdam-textsize', v); applyAppearance(); render(); break;
+      case 'uistyle': lsSet('hamdam-uistyle', v); applyAppearance(); render(); break;
       case 'theme': me.theme = isDark() ? 'light' : 'dark'; saveMe(); applyTheme(); render(); toast(isDark() ? 'Dark mode on' : 'Light mode on'); break;
       case 'reveal': var _im = b.querySelector('img.blurred'); if (_im) _im.classList.remove('blurred'); var _cp = b.querySelector('.blurcap'); if (_cp) _cp.style.display = 'none'; break;
       case 'intent': S.intentTab = v; render(); break;
