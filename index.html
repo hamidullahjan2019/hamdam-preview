@@ -12,7 +12,6 @@
 .auth-onb .field input{width:100%;box-sizing:border-box;min-width:0;font-size:16px}
 .auth-onb .row2{display:flex;gap:12px}
 .auth-onb .row2>*{flex:1 1 0;min-width:0}
-.auth-onb .auth-steps{justify-content:center;width:100%}
 @media(min-width:1201px){
  #app:has(.auth-onb){max-width:980px}
  .auth-onb .auth-wrap{max-width:940px}
@@ -331,15 +330,6 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .auth-brand h1 .gold { color: var(--gold); }
 .auth-brand p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 .auth-card { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 8px; box-shadow: var(--shadow); padding: 24px 20px 20px; }
-.auth-steps { display: flex; align-items: flex-start; justify-content: center; margin-bottom: 22px; }
-.astep { display: flex; flex-direction: column; align-items: center; width: 70px; }
-.astep .dot { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
-.astep .lbl { margin-top: 6px; font-size: 11px; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
-.astep.active .dot { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-.astep.done .dot { background: var(--gold); border-color: var(--gold); color: #fff; }
-.astep.active .lbl, .astep.done .lbl { color: var(--ink); }
-.abar { flex: 0 0 30px; height: 1.5px; margin-top: 17px; background: var(--line); }
-.abar.done { background: var(--gold); }
 .auth-card h2 { font-family: var(--f-display); font-weight: 800; font-size: 22px; margin: 0 0 6px; text-align: center; }
 .auth-sub { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 18px; line-height: 1.55; }
 .auth-sub strong { color: var(--brand); font-weight: 700; }
@@ -391,7 +381,6 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .auth-tabs { display: flex; background: #eef1f6; border-radius: 999px; padding: 4px; margin-bottom: 20px; }
 .auth-tabs button { flex: 1; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: #5b6472; padding: 10px 0; border-radius: 999px; cursor: pointer; transition: background .25s ease, color .25s ease; }
 .auth-tabs button.on { background: #10131a; color: #fff; box-shadow: 0 6px 16px rgba(16,19,26,.35); }
-.auth-onb .auth-steps { margin-bottom: 18px; }
 .auth-onb .field label { color: #3c4453; font-weight: 700; }
 .auth-onb .field input { background: #f4f6fb; border: 1.5px solid #e3e8f2; border-radius: 14px; padding: 14px; color: #14181f; }
 .auth-onb .field input:focus { border-color: #2f7bff; box-shadow: 0 0 0 3px rgba(47,123,255,.18); outline: none; }
@@ -417,7 +406,7 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .auth-tabs button { position: relative; z-index: 1; transition: color .3s ease; }
 .auth-tabs button.on { background: transparent; box-shadow: none; }
 .auth-tabs::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #10131a; box-shadow: 0 6px 16px rgba(16,19,26,.35); transition: transform .45s cubic-bezier(.2,.9,.25,1.15); }
-.auth-tabs.tab-in::before { transform: translateX(100%); }
+.auth-tabs.tab-up::before { transform: translateX(100%); }
 .auth-onb .field { position: relative; }
 .auth-onb .field input { padding-left: 44px; transition: border-color .25s ease, box-shadow .25s ease, background .25s ease; }
 .auth-onb .field::after { position: absolute; left: 15px; bottom: 15px; font-size: 17px; opacity: .55; pointer-events: none; }
@@ -501,7 +490,6 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .auth-pill { display: inline-block; margin-top: 4px; padding: 6px 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--brand); font-weight: 700; }
 .auth-shake { animation: authshake .4s ease; }
 @keyframes authshake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
-@media (max-width: 380px) { .auth-card { padding: 20px 14px 18px; } .auth-code-row { gap: 5px; } .auth-code-row input { font-size: 18px; } .astep { width: 58px; } }
 
 /* ---------- DESIGN POLISH (audit 2026-12-01, CSS-only) ---------- */
 /* Tokens: layered shadows + radii shared by both themes (dark overrides below). */
@@ -693,15 +681,11 @@ body{background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--brand) 
 .auth-onb .auth-social{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.24);color:#fff;border-radius:999px}
 .auth-onb .auth-switch{color:rgba(255,255,255,.75)}
 .auth-onb .auth-switch button,.auth-onb .auth-link{color:#fff}
-.auth-onb .astep .lbl{color:rgba(255,255,255,.75)}
 @media (max-width:640px){.auth-onb .auth-card{flex-direction:column}.auth-side{flex:none;padding:22px 18px 14px;border:0!important;order:0!important}.auth-side h2{font-size:23px}.auth-main{padding:16px 18px 22px}}
 /* responsive fix: narrow screens single column (Hamid screenshot) */
 .auth-onb .auth-wrap{margin-inline:auto;box-sizing:border-box}
 .auth-onb .auth-main{min-width:0}
 .auth-onb .field input{width:100%;box-sizing:border-box;min-width:0}
-.auth-onb .auth-steps{align-items:flex-start;gap:0}
-.auth-onb .astep{flex:0 0 auto}
-.auth-onb .abar{flex:0 0 34px}
 .auth-onb .row2>*{flex:1 1 0;min-width:0}
 @media (max-width:900px){
  .onb.auth-onb{padding:14px 10px 24px;overflow-x:hidden}
@@ -777,7 +761,6 @@ h2.t{font-size:19px;font-weight:800;text-align:center;margin:14px 0 14px;letter-
  .auth-onb .row2{display:flex;gap:14px}
  .auth-onb .row2>*{flex:1 1 0;min-width:0}
  .auth-onb .field input{width:100%;box-sizing:border-box;font-size:16px}
- .auth-onb .auth-steps{justify-content:center}
 }
 
 /* ===== AFTER-EXACT inside (Hamid 2026-12-12) — final override, wins over glass ===== */
@@ -836,6 +819,36 @@ body{background:var(--bg)!important;color:var(--ink)!important}
 #app .pcard{border-radius:20px!important;box-shadow:none!important}
 #app .bub{border-radius:20px!important;box-shadow:none!important}
 #app .empty{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:20px!important;box-shadow:none!important;color:var(--muted)!important}
+
+/* ===== Compact login, no steps (Hamid 2026-12-12) — auth only, inside untouched ===== */
+.auth-onb{padding:10px 12px 12px!important;min-height:100dvh;box-sizing:border-box}
+.auth-onb .auth-brand{margin-bottom:10px!important}
+.auth-onb .auth-brand img.big{width:40px!important}
+.auth-onb .auth-brand-row{font-size:22px!important;gap:8px!important}
+.auth-onb .auth-brand p{font-size:17px!important;margin-top:4px!important}
+.auth-onb .auth-brand small{font-size:11.5px!important;margin-top:3px!important}
+.auth-onb .auth-side{padding:12px 16px 6px!important;gap:6px!important}
+.auth-onb .auth-side h2{font-size:20px!important;margin:0!important}
+.auth-onb .auth-side p{font-size:12.5px!important;margin:0!important}
+.auth-onb .auth-side .side-pill{padding:7px 22px!important;font-size:12px!important}
+.auth-onb .auth-main{padding:10px 18px 16px!important}
+.auth-onb .auth-tabs{margin-bottom:10px!important}
+.auth-onb .auth-tabs button{padding:9px 4px!important;font-size:14px!important}
+.auth-onb .auth-card h2{font-size:22px!important;margin:0 0 4px!important}
+.auth-onb .auth-sub{font-size:13px!important;line-height:1.4!important;margin:0 0 6px!important}
+.auth-onb .field{margin-top:8px!important}
+.auth-onb .field label{font-size:12px!important;margin-bottom:4px!important}
+.auth-onb .field input{height:44px!important;padding:10px 16px 10px 42px!important;font-size:15px!important;box-sizing:border-box!important}
+.auth-onb .auth-card .btn.block{height:46px!important;padding:10px 18px!important;margin-top:12px!important;font-size:15px!important}
+.auth-onb .auth-divider{margin:12px 0 8px!important;font-size:11px!important}
+.auth-onb .auth-social{height:42px!important;padding:8px 10px!important;font-size:14px!important}
+.auth-onb .auth-fine{font-size:11px!important;line-height:1.45!important;margin-top:10px!important}
+.auth-onb .auth-switch{margin-top:8px!important;font-size:13px!important}
+.auth-onb .auth-keep{margin-top:10px!important;font-size:13px!important}
+.auth-onb .auth-err{margin-top:4px!important;font-size:12px!important}
+.auth-onb .auth-code-row input{height:52px!important}
+@media(max-width:640px){.auth-onb .auth-side p{display:none!important}.auth-onb .auth-brand small{display:none!important}}
+@media(max-height:700px){.auth-onb .auth-brand p{display:none!important}.auth-onb .auth-side{padding-top:8px!important}.auth-onb .auth-fine{display:none!important}}
 </style>
 <script>
 (function () {
@@ -2629,12 +2642,10 @@ body{background:var(--bg)!important;color:var(--ink)!important}
   function renderAuth() {
     stopAuthResend();
     var a = S.auth || (S.auth = { step: 'contact' });
-    var n = a.step === 'code' ? 2 : a.step === 'done' ? 3 : 1;
-    function stp(i, lbl) { return '<div class="astep' + (i < n ? ' done' : i === n ? ' active' : '') + '"><div class="dot">' + (i < n ? '✓' : i) + '</div><div class="lbl">' + lbl + '</div></div>'; }
     var h = '<div class="onb auth-onb"><div class="body"><div class="auth-wrap">';
     h += '<div class="auth-brand"><div class="auth-brand-row">' + logoSvg('big') + '<span>Ham<span class="gold">dam</span></span></div><p>Welcome back.</p><small>A safe place for real friendship and halal marriage.</small></div>';
-    var _sideIn = !(a.step === 'contact' && a.tab !== 'in');
-    h += '<div class="auth-card' + (_sideIn ? ' tab-in' : '') + '" id="authcard"><div class="auth-side"><h2>' + (_sideIn ? 'HELLO, FRIEND!' : 'WELCOME BACK!') + '</h2><p>' + (_sideIn ? 'New to Hamdam? Create your account and start your journey.' : 'Already have an account? Sign in and continue.') + '</p><button type="button" class="side-pill" data-act="authtab" data-v="' + (_sideIn ? 'up' : 'in') + '">' + (_sideIn ? 'CREATE ACCOUNT' : 'SIGN IN') + '</button></div><div class="auth-main"><div class="auth-steps">' + stp(1, 'Email') + '<div class="abar' + (n > 1 ? ' done' : '') + '"></div>' + stp(2, 'Code') + '</div>';
+    var _sideIn = !(a.step === 'contact' && a.tab === 'up');
+    h += '<div class="auth-card' + (_sideIn ? ' tab-in' : '') + '" id="authcard"><div class="auth-side"><h2>' + (_sideIn ? 'HELLO, FRIEND!' : 'WELCOME BACK!') + '</h2><p>' + (_sideIn ? 'New to Hamdam? Create your account and start your journey.' : 'Already have an account? Sign in and continue.') + '</p><button type="button" class="side-pill" data-act="authtab" data-v="' + (_sideIn ? 'up' : 'in') + '">' + (_sideIn ? 'CREATE ACCOUNT' : 'SIGN IN') + '</button></div><div class="auth-main">';
     if (a.step === 'code') {
       h += '<h2>Enter your code</h2><p class="auth-sub">We sent a 6-digit code to<br><strong>' + esc(a.contact || '') + '</strong></p>';
       if (a.hint) h += '<div class="banner" style="margin-bottom:12px">Test code: <b>' + esc(a.hint) + '</b></div>';
@@ -2647,8 +2658,8 @@ body{background:var(--bg)!important;color:var(--ink)!important}
       h += '<div class="auth-ok-pop">\u2713</div><div class="auth-heart" style="display:none"><svg width="50" height="50" viewBox="0 0 64 64" fill="none"><path d="M32 52C18 41 10 32.5 10 23.4 10 16.6 15.2 11.5 21.6 11.5c4.2 0 8.2 2.3 10.4 5.9 2.2-3.6 6.2-5.9 10.4-5.9 6.4 0 11.6 5.1 11.6 11.9C54 32.5 46 41 32 52Z" fill="#b54a68"/><path d="M21.5 32.5 28.5 39l13-14" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>';
       h += '<h2 style="text-align:center">You\'re in!</h2><p class="auth-sub" style="text-align:center">Your email is verified.</p>'; if (a.contact) h += '<div style="text-align:center"><span class="auth-pill">' + esc(a.contact) + '</span></div>';
     } else {
-      var _tab = a.tab === 'in' ? 'in' : 'up';
-      h += '<div class="auth-tabs' + (_tab === 'in' ? ' tab-in' : '') + '"><button type="button" class="' + (_tab === 'up' ? 'on' : '') + '" data-act="authtab" data-v="up">Sign up</button><button type="button" class="' + (_tab === 'in' ? 'on' : '') + '" data-act="authtab" data-v="in">Sign in</button></div>';
+      var _tab = a.tab === 'up' ? 'up' : 'in';
+      h += '<div class="auth-tabs' + (_tab === 'up' ? ' tab-up' : '') + '"><button type="button" class="' + (_tab === 'in' ? 'on' : '') + '" data-act="authtab" data-v="in">Sign in</button><button type="button" class="' + (_tab === 'up' ? 'on' : '') + '" data-act="authtab" data-v="up">Sign up</button></div>';
       var _mode = a.mode || 'form';
       if (_mode === 'newpass') {
         h += '<h2>New password</h2><p class="auth-sub">Write a new password for<br><strong>' + esc(a.contact || '') + '</strong></p>';
