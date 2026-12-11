@@ -338,6 +338,40 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .auth-code-row input.filled { border-color: var(--brand); }
 .auth-code-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; flex-wrap: wrap; }
 .auth-link { background: none; border: 0; font: inherit; cursor: pointer; color: var(--brand); font-size: 14px; font-weight: 700; padding: 0; }
+/* login redesign (video design): dark bg, white sheet card, pill tabs */
+.onb.auth-onb { background: radial-gradient(520px 380px at 50% -6%, rgba(24,119,242,.38), transparent 70%), linear-gradient(180deg, #0a0f1e 0%, #05070d 100%); padding-block: 26px 0; }
+.auth-onb .auth-wrap { max-width: 460px; padding: 0 14px; box-sizing: border-box; }
+.auth-onb .auth-brand { margin-bottom: 22px; animation: authFade .7s ease both; }
+.auth-onb .auth-brand img.big { width: 118px; filter: drop-shadow(0 14px 26px rgba(0,0,0,.55)); }
+.auth-onb .auth-brand h1 { color: #fff; font-size: 30px; margin-top: 6px; }
+.auth-onb .auth-brand p { color: rgba(255,255,255,.82); font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 21px; margin-top: 8px; }
+.auth-onb .auth-card { background: #fff; color: #14181f; border: 0; border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.5); padding: 20px 20px 24px; animation: authUp .65s cubic-bezier(.2,.8,.2,1) both; }
+.auth-onb .auth-card > * { animation: authFade .55s ease both; }
+.auth-onb .auth-card > *:nth-child(2) { animation-delay: .06s; }
+.auth-onb .auth-card > *:nth-child(3) { animation-delay: .12s; }
+.auth-onb .auth-card > *:nth-child(4) { animation-delay: .18s; }
+.auth-onb .auth-card > *:nth-child(5) { animation-delay: .24s; }
+.auth-onb .auth-card > *:nth-child(6) { animation-delay: .30s; }
+@keyframes authUp { from { transform: translateY(56px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes authFade { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .auth-onb .auth-brand, .auth-onb .auth-card, .auth-onb .auth-card > * { animation: none; } }
+.auth-tabs { display: flex; background: #eef1f6; border-radius: 999px; padding: 4px; margin-bottom: 20px; }
+.auth-tabs button { flex: 1; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: #5b6472; padding: 10px 0; border-radius: 999px; cursor: pointer; transition: background .25s ease, color .25s ease; }
+.auth-tabs button.on { background: #10131a; color: #fff; box-shadow: 0 6px 16px rgba(16,19,26,.35); }
+.auth-onb .auth-steps { margin-bottom: 18px; }
+.auth-onb .field label { color: #3c4453; font-weight: 700; }
+.auth-onb .field input { background: #f4f6fb; border: 1.5px solid #e3e8f2; border-radius: 14px; padding: 14px; color: #14181f; }
+.auth-onb .field input:focus { border-color: #2f7bff; box-shadow: 0 0 0 3px rgba(47,123,255,.18); outline: none; }
+.auth-onb .auth-card .btn.block { background: linear-gradient(135deg, #2f7bff, #1b5fe0); border: 0; border-radius: 14px; padding: 15px; font-size: 16px; font-weight: 800; box-shadow: 0 12px 26px rgba(47,123,255,.38); transition: transform .15s ease, box-shadow .15s ease; }
+.auth-onb .auth-card .btn.block:active { transform: scale(.97); }
+.auth-onb .auth-card h2 { color: #14181f; }
+.auth-onb .auth-sub { color: #5b6472; }
+.auth-social-row { display: flex; gap: 10px; }
+.auth-social-row .auth-social { flex: 1; margin-top: 0; border-radius: 14px; }
+.auth-onb .auth-divider { color: #8a93a3; }
+.auth-onb .auth-fine { color: #8a93a3; }
+.auth-onb .auth-code-row input { background: #f4f6fb; border-color: #e3e8f2; border-radius: 14px; color: #14181f; }
+
 .auth-link:disabled { color: var(--muted); cursor: default; font-weight: 400; }
 .auth-demo-note { margin-top: 16px; padding: 10px 12px; text-align: center; font-size: 13px; color: var(--muted); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border-radius: 10px; line-height: 1.55; }
 .auth-demo-note strong { color: var(--brand); }
@@ -2243,9 +2277,9 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     var a = S.auth || (S.auth = { step: 'contact' });
     var n = a.step === 'code' ? 2 : a.step === 'done' ? 3 : 1;
     function stp(i, lbl) { return '<div class="astep' + (i < n ? ' done' : i === n ? ' active' : '') + '"><div class="dot">' + (i < n ? '✓' : i) + '</div><div class="lbl">' + lbl + '</div></div>'; }
-    var h = '<div class="onb"><div class="body"><div class="auth-wrap">';
-    h += '<div class="auth-brand">' + logoSvg('big') + '<h1>Ham<span class="gold">dam</span></h1><p>A safe place for real friendship and halal marriage.</p></div>';
-    h += '<div class="auth-card" id="authcard"><div class="auth-steps">' + stp(1, 'Email') + '<div class="abar' + (n > 1 ? ' done' : '') + '"></div>' + stp(2, 'Code') + '<div class="abar' + (n > 2 ? ' done' : '') + '"></div>' + stp(3, 'Verified') + '</div>';
+    var h = '<div class="onb auth-onb"><div class="body"><div class="auth-wrap">';
+    h += '<div class="auth-brand">' + logoSvg('big') + '<h1>Ham<span class="gold">dam</span></h1><p>Welcome back.</p></div>';
+    h += '<div class="auth-card" id="authcard"><div class="auth-steps">' + stp(1, 'Email') + '<div class="abar' + (n > 1 ? ' done' : '') + '"></div>' + stp(2, 'Code') + '</div>';
     if (a.step === 'code') {
       h += '<h2>Enter your code</h2><p class="auth-sub">We sent a 6-digit code to<br><strong>' + esc(a.contact || '') + '</strong></p>';
       if (a.hint) h += '<div class="banner" style="margin-bottom:12px">Test code: <b>' + esc(a.hint) + '</b></div>';
@@ -2258,12 +2292,14 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       h += '<div class="auth-heart"><svg width="50" height="50" viewBox="0 0 64 64" fill="none"><path d="M32 52C18 41 10 32.5 10 23.4 10 16.6 15.2 11.5 21.6 11.5c4.2 0 8.2 2.3 10.4 5.9 2.2-3.6 6.2-5.9 10.4-5.9 6.4 0 11.6 5.1 11.6 11.9C54 32.5 46 41 32 52Z" fill="#b54a68"/><path d="M21.5 32.5 28.5 39l13-14" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>';
       h += '<h2 style="text-align:center">You\'re in!</h2><p class="auth-sub" style="text-align:center">Your email is verified.</p>'; if (a.contact) h += '<div style="text-align:center"><span class="auth-pill">' + esc(a.contact) + '</span></div>';
     } else {
-      h += '<h2>Welcome</h2><p class="auth-sub">Enter your email address and we will send you a 6-digit sign-in code. No password needed.</p>';
+      var _tab = a.tab === 'up' ? 'up' : 'in';
+      h += '<div class="auth-tabs"><button type="button" class="' + (_tab === 'in' ? 'on' : '') + '" data-act="authtab" data-v="in">Sign in</button><button type="button" class="' + (_tab === 'up' ? 'on' : '') + '" data-act="authtab" data-v="up">Sign up</button></div>';
+      h += '<h2>' + (_tab === 'up' ? 'Create account' : 'Welcome') + '</h2><p class="auth-sub">Enter your email address and we will send you a 6-digit sign-in code. No password needed.</p>';
       h += '<div class="field"><label for="acontact">Email address</label><input id="acontact" type="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="you@example.com" value="' + esc(a.contact || '') + '"></div><p class="auth-err" id="aerr">Please enter a valid email address.</p>';
       h += '<button class="btn block" style="margin-top:18px" data-act="authstart">Send code <span style="color:var(--gold)">→</span></button>';
       h += '<div class="auth-divider"><span>or continue with</span></div>';
-      h += '<button type="button" class="auth-social google" data-act="authsocial" data-v="Google">' + GOOGLE_SVG + 'Continue with Google</button>';
-      h += '<button type="button" class="auth-social apple" data-act="authsocial" data-v="Apple">' + APPLE_SVG + 'Continue with Apple</button>';
+      h += '<div class="auth-social-row"><button type="button" class="auth-social google" data-act="authsocial" data-v="Google">' + GOOGLE_SVG + 'Google</button>'
+        + '<button type="button" class="auth-social apple" data-act="authsocial" data-v="Apple">' + APPLE_SVG + 'Apple</button></div>';
       h += '<p class="auth-note" id="asocialnote"></p>';
       h += '<p class="auth-fine">Your email is only used to sign you in.<br>We never share it with anyone.</p>';
     }
@@ -2403,6 +2439,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       case 'refresh': deckLoading = true; render(); refreshData().then(function () { deckLoading = false; render(); }).catch(function (e) { deckLoading = false; toast(errText(e)); render(); }); break;
       case 'authstart': { var ct = (document.getElementById('acontact').value || '').trim(); if (!/^\S+@\S+\.\S+$/.test(ct)) { var ae = document.getElementById('aerr'); if (ae) ae.classList.add('show'); var ac = document.getElementById('authcard'); if (ac) { ac.classList.remove('auth-shake'); void ac.offsetWidth; ac.classList.add('auth-shake'); } break; } if (authSending) break; authSending = true; var sbHtml = b.innerHTML; b.disabled = true; b.textContent = 'Sending\u2026'; API.authStart(ct).then(function (r) { authSending = false; S.auth = { step: 'code', contact: ct, hint: r && r.devCode, sentAt: Date.now() }; saveAuth(); renderAuth(); }).catch(function (e) { authSending = false; b.disabled = false; b.innerHTML = sbHtml; toast(errText(e)); }); break; }
       case 'authverify': { var cd = authCodeValue(); if (cd.length !== 6) { var ce = document.getElementById('acodeerr'); if (ce) ce.classList.add('show'); var cr = document.getElementById('acoderow'); if (cr) { cr.classList.remove('auth-shake'); void cr.offsetWidth; cr.classList.add('auth-shake'); } break; } if (authVerifying) break; authVerifying = true; b.disabled = true; API.authVerify(S.auth.contact, cd).then(function () { authVerifying = false; stopAuthResend(); clearAuth(); S.auth.step = 'done'; renderAuth(); setTimeout(boot, 900); }).catch(function (e) { authVerifying = false; b.disabled = (authCodeValue().length !== 6); if (e && e.code === 'bad_code' && S.auth && S.auth.sentAt && Date.now() - S.auth.sentAt > 10 * 60 * 1000) { toast('This code expired. Tap Resend for a new one.'); } else { toast(errText(e)); } }); break; }
+      case 'authtab': { var _ct = document.getElementById('acontact'); S.auth = { step: 'contact', tab: v === 'up' ? 'up' : 'in', contact: _ct ? _ct.value.trim() : (S.auth && S.auth.contact) }; renderAuth(); break; }
       case 'authback': stopAuthResend(); S.auth = { step: 'contact', contact: S.auth && S.auth.contact }; saveAuth(); renderAuth(); break;
       case 'authresend': { var ct2 = S.auth && S.auth.contact; if (!ct2) break; if (authResending) break; authResending = true; var rbtn = b; rbtn.disabled = true; API.authStart(ct2).then(function (r) { authResending = false; S.auth.hint = r && r.devCode; S.auth.sentAt = Date.now(); saveAuth(); var b = app.querySelectorAll('#acoderow input'); for (var i = 0; i < b.length; i++) { b[i].value = ''; b[i].classList.remove('filled'); } var vb2 = document.getElementById('averifybtn'); if (vb2) vb2.disabled = true; if (b[0]) b[0].focus(); startAuthResend(); toast('Code sent again'); }).catch(function (e) { authResending = false; rbtn.disabled = false; toast(errText(e)); }); break; }
       case 'authsocial': { if (v === 'Google' && !API.demo && API.authOauth) { b.disabled = true; location.href = 'https://sbuuahzeaktzxmbynvjc.supabase.co/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/'); break; } var sn = document.getElementById('asocialnote'); if (sn) { sn.textContent = v + ' sign-in is not connected yet — coming soon.'; sn.classList.add('show'); } break; }
