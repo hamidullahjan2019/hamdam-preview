@@ -1237,6 +1237,24 @@ html,body{overflow-x:hidden!important}
  #app .auth-onb{min-height:0!important;height:100%!important;overflow-y:auto!important}
 }
 @media(max-width:699px){#app{max-width:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important}}
+
+/* Explore neat phone-frame (Hamid 2026-12-12) */
+#app .scroll{overflow-x:hidden!important;max-width:100%!important;box-sizing:border-box!important}
+#app .grid2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#app .gcard{position:relative!important;width:100%!important;max-width:100%!important;min-width:0!important;aspect-ratio:3/4!important;overflow:hidden!important;box-sizing:border-box!important;padding:0!important;text-align:start!important}
+#app .gcard img,#app .gcard .ph{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+#app .gcard .pinfo{position:absolute!important;inset-inline:0!important;bottom:0!important;padding:28px 12px 12px!important;color:#fff!important}
+#app .gcard .pname{color:#fff!important;font-weight:800!important;overflow-wrap:anywhere}
+#app .gcard .pmeta{color:rgba(255,255,255,.9)!important}
+#app .xcard{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+#app .xcard .xph{width:76px!important;height:76px!important;flex:none!important;border-radius:16px!important;overflow:hidden!important}
+#app .xcard .xph img{width:100%!important;height:100%!important;object-fit:cover!important}
+#app .xcard .xinfo{flex:1!important;min-width:0!important;overflow-wrap:anywhere}
+#app .hrow{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;overflow:visible!important;width:100%!important;max-width:100%!important}
+#app .hrow .gcard{min-width:0!important}
+#app .seg{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#app .empty,#app .demo-note,#app .box{max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere}
+@media(max-width:360px){#app .grid2,#app .hrow{gap:8px!important}#app .xcard .xph{width:64px!important;height:64px!important}}
 </style>
 <script>
 (function () {
