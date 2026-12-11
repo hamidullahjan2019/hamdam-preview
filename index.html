@@ -415,6 +415,29 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 @keyframes tabBounce { 0% { transform: translateY(0) scale(.7); } 55% { transform: translateY(-21px) scale(1.12); } 100% { transform: translateY(-16px) scale(1); } }
 .tab:active svg { transform: scale(.82); }
 @media (prefers-reduced-motion: reduce) { .auth-tabs::before, .auth-brand-row img, .tab[aria-current="page"] svg, .auth-shake { animation: none; transition: none; } }
+/* ---- video 1: OTP boxes orbit in, success check ---- */
+.auth-code-row input { animation: otpOrbit .9s cubic-bezier(.2,.9,.3,1.2) both; }
+.auth-code-row input:nth-child(2) { animation-delay: .07s; }
+.auth-code-row input:nth-child(3) { animation-delay: .14s; }
+.auth-code-row input:nth-child(4) { animation-delay: .21s; }
+.auth-code-row input:nth-child(5) { animation-delay: .28s; }
+.auth-code-row input:nth-child(6) { animation-delay: .35s; }
+@keyframes otpOrbit { 0% { transform: rotate(-38deg) translateY(26px) scale(.6); opacity: 0; } 60% { transform: rotate(9deg) translateY(-7px) scale(1.08); opacity: 1; } 100% { transform: rotate(0) translateY(0) scale(1); opacity: 1; } }
+.auth-heart { animation: otpSuccess .8s cubic-bezier(.2,.9,.3,1.35) both; }
+.auth-heart svg { filter: drop-shadow(0 12px 26px rgba(49,162,76,.45)); }
+@keyframes otpSuccess { 0% { transform: scale(.3) rotate(-16deg); opacity: 0; } 60% { transform: scale(1.18) rotate(5deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+/* ---- video 3: meniscus tab bar, coloured bead per tab ---- */
+.tabs { background: color-mix(in srgb, #17122b 82%, transparent); border-color: rgba(255,255,255,.14); }
+.tab { color: rgba(255,255,255,.62); }
+.tab[aria-current="page"] { color: #fff; }
+.tab[aria-current="page"] svg { background: #E91E63; box-shadow: 0 10px 24px rgba(233,30,99,.55), 0 0 0 5px rgba(23,18,43,.9); }
+.tab:nth-child(2)[aria-current="page"] svg { background: #f59e0b; box-shadow: 0 10px 24px rgba(245,158,11,.55), 0 0 0 5px rgba(23,18,43,.9); }
+.tab:nth-child(3)[aria-current="page"] svg { background: #1877F2; box-shadow: 0 10px 24px rgba(24,119,242,.55), 0 0 0 5px rgba(23,18,43,.9); }
+.tab:nth-child(4)[aria-current="page"] svg { background: #7c3aed; box-shadow: 0 10px 24px rgba(124,58,237,.55), 0 0 0 5px rgba(23,18,43,.9); }
+/* ---- video 2: dark purple settings cards ---- */
+.box { border-radius: 20px; }
+@media (prefers-reduced-motion: reduce) { .auth-code-row input, .auth-heart { animation: none; } }
+
 
 
 
