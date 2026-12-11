@@ -1220,6 +1220,23 @@ html,body{max-width:100%!important;overflow-x:hidden!important}
  #app .tabs .tab svg{width:38px!important;height:38px!important;padding:9px!important}
  #app .topname{font-size:24px!important}
 }
+
+/* ===== DESKTOP PHONE FRAME FINAL (Hamid 2026-12-12) =====
+   Root cause: mobile block set #app max-width:100% !important, stretching
+   desktop full width. Frame is phone-width centred; mobile unchanged. */
+html,body{overflow-x:hidden!important}
+#app{width:100%!important;max-width:480px!important;margin-inline:auto!important;box-sizing:border-box!important;overflow-x:hidden!important}
+#app:has(.auth-onb){max-width:480px!important}
+#app .auth-onb .auth-wrap{max-width:460px!important;width:100%!important;margin-inline:auto!important}
+#app .tabs{max-width:calc(100% - 28px)!important}
+@media(min-width:700px){
+ body{background:#e9eaee!important;background-image:none!important;padding-block:16px!important}
+ html[data-theme="dark"] body{background:#0b0b0f!important}
+ #app{height:calc(100dvh - 32px)!important;border:1.5px solid #d8dce6!important;border-radius:28px!important;box-shadow:0 24px 60px rgba(20,22,26,.18),inset 0 1.5px 0 rgba(255,255,255,.8)!important;overflow:hidden!important}
+ html[data-theme="dark"] #app{border-color:#2b2c36!important;box-shadow:0 24px 60px rgba(0,0,0,.55)!important}
+ #app .auth-onb{min-height:0!important;height:100%!important;overflow-y:auto!important}
+}
+@media(max-width:699px){#app{max-width:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important}}
 </style>
 <script>
 (function () {
