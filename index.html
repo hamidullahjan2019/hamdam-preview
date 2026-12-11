@@ -1,4 +1,26 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.locked-id { padding: 12px 14px; border: 1px solid var(--line, #e3e6ee); border-radius: 12px; background: #f4f6fb; font-weight: 700; color: #333; }
+
+/* URGENT login fix: single card <=1200px (app shell is narrow; two panels squeeze) */
+.auth-onb .auth-wrap{max-width:520px;width:100%;margin-inline:auto;box-sizing:border-box;padding:0}
+.auth-onb .auth-card{flex-direction:column;width:100%;box-sizing:border-box}
+.auth-onb .auth-side{flex:none;width:100%;box-sizing:border-box;order:0!important;padding:20px 18px 10px;border:0!important;gap:8px}
+.auth-onb .auth-side h2{font-size:25px}
+.auth-onb .auth-side p{font-size:14px}
+.auth-onb .auth-main{flex:none;width:100%;box-sizing:border-box;min-width:0;padding:14px 20px 24px}
+.auth-onb .auth-tabs{display:flex;width:100%;box-sizing:border-box}
+.auth-onb .auth-tabs button{flex:1 1 0;min-width:0;white-space:nowrap;padding:11px 4px}
+.auth-onb .field input{width:100%;box-sizing:border-box;min-width:0;font-size:16px}
+.auth-onb .row2{display:flex;gap:12px}
+.auth-onb .row2>*{flex:1 1 0;min-width:0}
+.auth-onb .auth-steps{justify-content:center;width:100%}
+@media(min-width:1201px){
+ #app:has(.auth-onb){max-width:980px}
+ .auth-onb .auth-wrap{max-width:940px}
+ .auth-onb .auth-card{flex-direction:row}
+ .auth-onb .auth-side{flex:0 0 38%;width:auto;padding:44px 36px}
+ .auth-onb .auth-card.tab-in .auth-side{order:2!important}
+ .auth-onb .auth-main{flex:1 1 auto;min-width:420px;padding:34px 40px 32px}
+}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" type="image/png" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hamdam"></head><body>
 <title>Hamdam</title><script>window.HAMDAM_CONFIG={mode:"remote",baseUrl:"https://hamdam-server.onrender.com"}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
