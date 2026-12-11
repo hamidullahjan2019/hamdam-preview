@@ -673,6 +673,31 @@ body{background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--brand) 
 .auth-onb .auth-switch button,.auth-onb .auth-link{color:#fff}
 .auth-onb .astep .lbl{color:rgba(255,255,255,.75)}
 @media (max-width:640px){.auth-onb .auth-card{flex-direction:column}.auth-side{flex:none;padding:22px 18px 14px;border:0!important;order:0!important}.auth-side h2{font-size:23px}.auth-main{padding:16px 18px 22px}}
+/* responsive fix: narrow screens single column (Hamid screenshot) */
+.auth-onb .auth-wrap{margin-inline:auto;box-sizing:border-box}
+.auth-onb .auth-main{min-width:0}
+.auth-onb .field input{width:100%;box-sizing:border-box;min-width:0}
+.auth-onb .auth-steps{align-items:flex-start;gap:0}
+.auth-onb .astep{flex:0 0 auto}
+.auth-onb .abar{flex:0 0 34px}
+.auth-onb .row2>*{flex:1 1 0;min-width:0}
+@media (max-width:900px){
+ .onb.auth-onb{padding:14px 10px 24px;overflow-x:hidden}
+ .auth-onb .auth-wrap{max-width:560px;width:100%}
+ .auth-onb .auth-card{flex-direction:column;width:100%;max-height:none;overflow:hidden}
+ .auth-side{flex:none;width:100%;box-sizing:border-box;padding:18px 18px 8px;border:0!important;order:0!important;gap:8px}
+ .auth-side h2{font-size:24px}
+ .auth-side p{font-size:14px}
+ .auth-side .side-pill{padding:9px 28px}
+ .auth-main{flex:none;width:100%;box-sizing:border-box;padding:14px 18px 22px}
+ .auth-onb .auth-card h2{font-size:26px}
+}
+@media (max-width:520px){
+ .auth-onb .auth-brand h1{font-size:26px}
+ .auth-onb .auth-brand p{font-size:18px}
+ .auth-side p{display:none}
+ .auth-main{padding:12px 16px 20px}
+}
 @media (prefers-reduced-motion:reduce){.auth-side,.auth-main{animation:none}.btn{transition:none}}
 </style>
 <script>
