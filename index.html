@@ -342,7 +342,17 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .onb.auth-onb { background: #000; padding-block: 26px 0; }
 .auth-onb .auth-wrap { max-width: 460px; padding: 0 14px; box-sizing: border-box; }
 .auth-onb .auth-brand { margin-bottom: 22px; animation: authFade .7s ease both; }
-.auth-onb .auth-brand img.big { width: 118px; filter: drop-shadow(0 14px 26px rgba(0,0,0,.55)); }
+.auth-onb .auth-brand img.big { width: 54px; filter: drop-shadow(0 14px 26px rgba(0,0,0,.55)); }
+.auth-brand-row { display: flex; align-items: center; justify-content: center; gap: 10px; color: #fff; font-size: 26px; font-weight: 800; }
+.auth-brand-row .gold { color: var(--gold); }
+.auth-onb .auth-brand small { display: block; color: rgba(255,255,255,.62); font-size: 13px; margin-top: 6px; }
+.auth-keep { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 13.5px; color: #3c4453; }
+.auth-keep label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
+.auth-keep input { width: 17px; height: 17px; accent-color: #2f7bff; }
+.auth-switch { text-align: center; font-size: 13.5px; color: #5b6472; margin-top: 16px; }
+.auth-switch button { background: none; border: 0; font: inherit; font-weight: 800; color: #1b5fe0; cursor: pointer; padding: 0; }
+.auth-spin { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: authSpin .7s linear infinite; vertical-align: -5px; }
+@keyframes authSpin { to { transform: rotate(360deg); } }
 .auth-onb .auth-brand h1 { color: #fff; font-size: 30px; margin-top: 6px; }
 .auth-onb .auth-brand p { color: rgba(255,255,255,.82); font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 21px; margin-top: 8px; }
 .auth-onb .auth-card { background: #fff; color: #14181f; border: 0; border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.5); padding: 20px 20px 24px; animation: authUp .65s cubic-bezier(.2,.8,.2,1) both; }
@@ -371,6 +381,15 @@ h2.t { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin:
 .auth-onb .auth-divider { color: #8a93a3; }
 .auth-onb .auth-fine { color: #8a93a3; }
 .auth-onb .auth-code-row input { background: #f4f6fb; border-color: #e3e8f2; border-radius: 14px; color: #14181f; }
+/* glassy navigation tabs (video design) */
+.tabs { margin: 6px 2px calc(8px + env(safe-area-inset-bottom, 0px)); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 999px; padding: 8px 10px; background: color-mix(in srgb, var(--surface) 55%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 16px 38px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.45); }
+.tab { border-radius: 999px; padding-top: 8px; transition: color .25s ease; }
+.tab svg { transition: transform .35s cubic-bezier(.2,.8,.2,1), background .25s ease, box-shadow .25s ease; border-radius: 50%; }
+.tab[aria-current="page"] { color: var(--brand); background: transparent; }
+.tab[aria-current="page"] svg { background: linear-gradient(135deg, #1877F2, #E91E63); color: #fff; padding: 9px; transform: translateY(-16px); box-shadow: 0 10px 22px rgba(233,30,99,.45), 0 0 0 4px color-mix(in srgb, var(--surface) 70%, transparent); }
+.tab[aria-current="page"] span:not(.dot) { margin-top: -12px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .tab svg { transition: none; } }
+
 
 .auth-link:disabled { color: var(--muted); cursor: default; font-weight: 400; }
 .auth-demo-note { margin-top: 16px; padding: 10px 12px; text-align: center; font-size: 13px; color: var(--muted); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border-radius: 10px; line-height: 1.55; }
@@ -2278,7 +2297,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     var n = a.step === 'code' ? 2 : a.step === 'done' ? 3 : 1;
     function stp(i, lbl) { return '<div class="astep' + (i < n ? ' done' : i === n ? ' active' : '') + '"><div class="dot">' + (i < n ? '✓' : i) + '</div><div class="lbl">' + lbl + '</div></div>'; }
     var h = '<div class="onb auth-onb"><div class="body"><div class="auth-wrap">';
-    h += '<div class="auth-brand">' + logoSvg('big') + '<h1>Ham<span class="gold">dam</span></h1><p>Welcome back.</p></div>';
+    h += '<div class="auth-brand"><div class="auth-brand-row">' + logoSvg('big') + '<span>Ham<span class="gold">dam</span></span></div><p>Welcome back.</p><small>A safe place for real friendship and halal marriage.</small></div>';
     h += '<div class="auth-card" id="authcard"><div class="auth-steps">' + stp(1, 'Email') + '<div class="abar' + (n > 1 ? ' done' : '') + '"></div>' + stp(2, 'Code') + '</div>';
     if (a.step === 'code') {
       h += '<h2>Enter your code</h2><p class="auth-sub">We sent a 6-digit code to<br><strong>' + esc(a.contact || '') + '</strong></p>';
@@ -2298,11 +2317,13 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       if (_tab === 'up') h += '<div class="field"><label for="aname">Your name</label><input id="aname" type="text" autocomplete="name" maxlength="24" placeholder="Your first name" value="' + esc(a.name || '') + '"></div><p class="auth-err" id="anameerr">Please write your name.</p>';
       h += '<div class="field"><label for="acontact">Email address</label><input id="acontact" type="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="you@example.com" value="' + esc(a.contact || '') + '"></div><p class="auth-err" id="aerr">Please enter a valid email address.</p>';
       h += '<button class="btn block" style="margin-top:18px" data-act="authstart">' + (_tab === 'up' ? 'Create account — send code' : 'Send code') + ' <span style="color:var(--gold)">→</span></button>';
-      h += '<div class="auth-divider"><span>or continue with</span></div>';
+      if (_tab === 'in') h += '<div class="auth-keep"><label><input type="checkbox" id="akeep" checked>Keep me signed in</label><button type="button" class="auth-link" data-act="authforgot">Forgot password?</button></div>';
+      h += '<div class="auth-divider"><span>OR CONTINUE WITH</span></div>';
       h += '<div class="auth-social-row"><button type="button" class="auth-social google" data-act="authsocial" data-v="Google">' + GOOGLE_SVG + 'Google</button>'
         + '<button type="button" class="auth-social apple" data-act="authsocial" data-v="Apple">' + APPLE_SVG + 'Apple</button></div>';
       h += '<p class="auth-note" id="asocialnote"></p>';
       h += '<p class="auth-fine">' + (_tab === 'up' ? 'By creating an account you agree to be kind and honest.<br>Your email is never shared with anyone.' : 'Your email is only used to sign you in.<br>We never share it with anyone.') + '</p>';
+      h += '<div class="auth-switch">' + (_tab === 'up' ? 'Already have an account? <button type="button" data-act="authtab" data-v="in">Sign in</button>' : 'New to Hamdam? <button type="button" data-act="authtab" data-v="up">Create an account</button>') + '</div>';
     }
     h += '</div>';
     app.innerHTML = h;
@@ -2438,9 +2459,10 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       case 'openlikes': S.tab = 'explore'; S.exploreTab = 'foryou'; render(); break; // Gold is OFF — the old goldSheet() here was a dead end ("coming soon") for every tap on Likes
       case 'opencompliments': S.tab = 'chats'; render(); break; // same dead end as openlikes while Gold is off
       case 'refresh': deckLoading = true; render(); refreshData().then(function () { deckLoading = false; render(); }).catch(function (e) { deckLoading = false; toast(errText(e)); render(); }); break;
-      case 'authstart': { var ct = (document.getElementById('acontact').value || '').trim(); var _isUp = S.auth && S.auth.tab === 'up'; var _nmEl = document.getElementById('aname'); var _nmVal = _nmEl ? _nmEl.value.trim() : ((S.auth && S.auth.name) || ''); if (_isUp && !_nmVal) { var _ne = document.getElementById('anameerr'); if (_ne) _ne.classList.add('show'); break; } if (!/^\S+@\S+\.\S+$/.test(ct)) { var ae = document.getElementById('aerr'); if (ae) ae.classList.add('show'); var ac = document.getElementById('authcard'); if (ac) { ac.classList.remove('auth-shake'); void ac.offsetWidth; ac.classList.add('auth-shake'); } break; } if (authSending) break; authSending = true; var sbHtml = b.innerHTML; b.disabled = true; b.textContent = 'Sending\u2026'; API.authStart(ct).then(function (r) { authSending = false; S.auth = { step: 'code', contact: ct, hint: r && r.devCode, sentAt: Date.now(), tab: _isUp ? 'up' : 'in', name: _nmVal }; if (_isUp && _nmVal) lsSet('hamdam-signup-name', _nmVal); saveAuth(); renderAuth(); }).catch(function (e) { authSending = false; b.disabled = false; b.innerHTML = sbHtml; toast(errText(e)); }); break; }
+      case 'authstart': { var ct = (document.getElementById('acontact').value || '').trim(); var _isUp = S.auth && S.auth.tab === 'up'; var _nmEl = document.getElementById('aname'); var _nmVal = _nmEl ? _nmEl.value.trim() : ((S.auth && S.auth.name) || ''); if (_isUp && !_nmVal) { var _ne = document.getElementById('anameerr'); if (_ne) _ne.classList.add('show'); break; } if (!/^\S+@\S+\.\S+$/.test(ct)) { var ae = document.getElementById('aerr'); if (ae) ae.classList.add('show'); var ac = document.getElementById('authcard'); if (ac) { ac.classList.remove('auth-shake'); void ac.offsetWidth; ac.classList.add('auth-shake'); } break; } if (authSending) break; authSending = true; var sbHtml = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="auth-spin"></span>'; API.authStart(ct).then(function (r) { authSending = false; S.auth = { step: 'code', contact: ct, hint: r && r.devCode, sentAt: Date.now(), tab: _isUp ? 'up' : 'in', name: _nmVal }; if (_isUp && _nmVal) lsSet('hamdam-signup-name', _nmVal); saveAuth(); renderAuth(); }).catch(function (e) { authSending = false; b.disabled = false; b.innerHTML = sbHtml; toast(errText(e)); }); break; }
       case 'authverify': { var cd = authCodeValue(); if (cd.length !== 6) { var ce = document.getElementById('acodeerr'); if (ce) ce.classList.add('show'); var cr = document.getElementById('acoderow'); if (cr) { cr.classList.remove('auth-shake'); void cr.offsetWidth; cr.classList.add('auth-shake'); } break; } if (authVerifying) break; authVerifying = true; b.disabled = true; API.authVerify(S.auth.contact, cd).then(function () { authVerifying = false; stopAuthResend(); clearAuth(); S.auth.step = 'done'; renderAuth(); setTimeout(boot, 900); }).catch(function (e) { authVerifying = false; b.disabled = (authCodeValue().length !== 6); if (e && e.code === 'bad_code' && S.auth && S.auth.sentAt && Date.now() - S.auth.sentAt > 10 * 60 * 1000) { toast('This code expired. Tap Resend for a new one.'); } else { toast(errText(e)); } }); break; }
       case 'authtab': { var _ct = document.getElementById('acontact'); var _nm = document.getElementById('aname'); S.auth = { step: 'contact', tab: v === 'up' ? 'up' : 'in', contact: _ct ? _ct.value.trim() : (S.auth && S.auth.contact), name: _nm ? _nm.value.trim() : (S.auth && S.auth.name) }; renderAuth(); break; }
+      case 'authforgot': { var _fn = document.getElementById('asocialnote'); if (_fn) { _fn.textContent = 'Hamdam has no password. Write your email above and tap Send code — the 6-digit code signs you in.'; _fn.classList.add('show'); } break; }
       case 'authback': stopAuthResend(); S.auth = { step: 'contact', contact: S.auth && S.auth.contact }; saveAuth(); renderAuth(); break;
       case 'authresend': { var ct2 = S.auth && S.auth.contact; if (!ct2) break; if (authResending) break; authResending = true; var rbtn = b; rbtn.disabled = true; API.authStart(ct2).then(function (r) { authResending = false; S.auth.hint = r && r.devCode; S.auth.sentAt = Date.now(); saveAuth(); var b = app.querySelectorAll('#acoderow input'); for (var i = 0; i < b.length; i++) { b[i].value = ''; b[i].classList.remove('filled'); } var vb2 = document.getElementById('averifybtn'); if (vb2) vb2.disabled = true; if (b[0]) b[0].focus(); startAuthResend(); toast('Code sent again'); }).catch(function (e) { authResending = false; rbtn.disabled = false; toast(errText(e)); }); break; }
       case 'authsocial': { if (v === 'Google' && !API.demo && API.authOauth) { b.disabled = true; location.href = 'https://sbuuahzeaktzxmbynvjc.supabase.co/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/'); break; } var sn = document.getElementById('asocialnote'); if (sn) { sn.textContent = v + ' sign-in is not connected yet — coming soon.'; sn.classList.add('show'); } break; }
