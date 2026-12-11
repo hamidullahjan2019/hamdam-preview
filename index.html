@@ -3197,4 +3197,4 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#111116!importan
 })();
 </script>
 
-<script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js?v=after9").catch(function(){})})}</script></body></html>
+<script>if("serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}}</script></body></html>
