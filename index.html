@@ -1153,7 +1153,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     var d = deck();
     if (!d.length) return '<div class="empty"><span class="empty-ic">🔍</span><b>No more profiles right now</b><span>Change your filters or come back later.</span><button class="btn" data-act="resetf">Clear filters</button>' + (API.demo ? '' : '<button class="btn ghost" data-act="refresh" style="margin-top:8px">Refresh</button>') + '</div>';
     return limitsLine() + '<div class="stack">' + (d[1] ? cardHtml(d[1], 'back') : '') + cardHtml(d[0]) + '</div>' +
-    '<div class="actions"><button class="act sm rew" data-act="rewind" aria-label="Rewind">' + ic('rew') + '</button><button class="act pass" data-act="pass" aria-label="Pass">' + ic('x') + '</button><button class="act like" data-act="like" aria-label="Like">' + ic('heart') + '</button><button class="act sm sup" data-act="super" aria-label="Special like">' + ic('star') + '</button></div>';
+    '<div class="actions">' + ((me.gold || API.demo) ? '<button class="act sm rew" data-act="rewind" aria-label="Rewind">' + ic('rew') + '</button>' : '') + '<button class="act pass" data-act="pass" aria-label="Pass">' + ic('x') + '</button><button class="act like" data-act="like" aria-label="Like">' + ic('heart') + '</button><button class="act sm sup" data-act="super" aria-label="Special like">' + ic('star') + '</button></div>';
   }
   function vDiscover() {
     var seg = [['all', 'All'], ['marriage', 'Marriage'], ['friends', 'Friendship']];
@@ -1428,18 +1428,17 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     var likedActed = Object.keys(S.acted).filter(function (id) { return S.acted[id] === 'like' || S.acted[id] === 'super'; }).map(function (id) { return byId(+id); }).filter(function (p) { return p && !S.matches[p.id]; });
     s += '<h2 class="t">Send a Compliment</h2><p class="demo-note" style="text-align:start">Tap ✨ on a profile to send them a kind word. They will see it when you match.</p>';
     s += likedActed.length ? '<div class="grid2">' + likedActed.slice(0, 4).map(function (p) { return gcardHtml(p, '', '', true); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">Send a compliment with your like — tap ✨ on a profile while you decide.</p>';
-    if (!me.gold) {
-      s += '<div class="box" style="margin-top:12px"><h4>See who likes you</h4><p>Gold members see everyone who liked them.</p><button class="btn" data-act="gold">Get Gold — $5/month</button></div>';
-      s += '<div class="box" style="margin-top:12px"><h4>Get more visits and likes</h4><p>Boost your profile for 24 hours — free, once a week.</p>' + ((me.boostUntil && me.boostUntil > Date.now()) ? '<p><b>Boosted ✓</b> — ' + boostLeftTxt(me.boostUntil) + ' left.</p><button class="btn" data-act="boost">Boost again</button>' : '<button class="btn" data-act="boost">Boost for 24 hours — free</button>') + '</div>';
-    } else {
-      var inF = ly.filter(function (p) { return passesFilters(p, { f: S.f, fg: S.fg, fmode: 'gold' }); });
-      var outF = ly.filter(function (p) { return inF.indexOf(p) === -1; });
-      s += '<h2 class="t">Likes in your filters (' + pd(inF.length) + ')</h2>';
-      s += inF.length ? '<div class="grid2">' + inF.map(function (p) { return gcardHtml(p); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No likes just yet. They\'ll appear here when you get them.</p>';
-      s += '<div class="box" style="margin-top:12px"><h4>Get more visits and likes</h4><p>We\'ll show your profile to more people for 24 hours.</p>' + ((me.boostUntil && me.boostUntil > Date.now()) ? '<p><b>Boosted ✓</b> — ' + boostLeftTxt(me.boostUntil) + ' left.</p><button class="btn" data-act="boost">Boost again</button>' : '<button class="btn" data-act="boost">Boost for 24 hours</button>') + '</div>';
-      s += '<h2 class="t">All other likes (' + pd(outF.length) + ')</h2>';
-      s += outF.length ? '<div class="grid2">' + outF.map(function (p) { return gcardHtml(p, '<div class="pmeta">' + agoTxt(S.likedAt[p.id]) + '</div>'); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No other likes.</p>';
-    }
+    // Likes are visible to everyone: Gold is OFF, so the old Gold-only
+    // branch hid every liker from every user (the "See who likes you"
+    // upsell was a dead end while Gold cannot be bought). The lists below
+    // render for all users; the Boost box stays as it was.
+    var inF = ly.filter(function (p) { return passesFilters(p, { f: S.f, fg: S.fg, fmode: 'gold' }); });
+    var outF = ly.filter(function (p) { return inF.indexOf(p) === -1; });
+    s += '<h2 class="t">Likes in your filters (' + pd(inF.length) + ')</h2>';
+    s += inF.length ? '<div class="grid2">' + inF.map(function (p) { return gcardHtml(p); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No likes just yet. They\'ll appear here when you get them.</p>';
+    s += '<div class="box" style="margin-top:12px"><h4>Get more visits and likes</h4><p>Boost your profile for 24 hours — free, once a week.</p>' + ((me.boostUntil && me.boostUntil > Date.now()) ? '<p><b>Boosted ✓</b> — ' + boostLeftTxt(me.boostUntil) + ' left.</p><button class="btn" data-act="boost">Boost again</button>' : '<button class="btn" data-act="boost">Boost for 24 hours — free</button>') + '</div>';
+    s += '<h2 class="t">All other likes (' + pd(outF.length) + ')</h2>';
+    s += outF.length ? '<div class="grid2">' + outF.map(function (p) { return gcardHtml(p, '<div class="pmeta">' + agoTxt(S.likedAt[p.id]) + '</div>'); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No other likes.</p>';
     var exp = Object.keys(S.matches).filter(function (k) { var m = S.matches[k]; return Date.now() - m.t > 48 * 3600000 && !m.firstReal; }).map(function (k) { return byId(+k); }).filter(Boolean);
     s += '<h2 class="t">Expired matches (' + pd(exp.length) + ')</h2><p class="demo-note" style="text-align:start">You both previously liked each other, but didn\'t get a chance to chat.</p>';
     s += exp.length ? '<div class="grid2">' + exp.map(function (p) { return '<div style="position:relative">' + gcardHtml(p, (p.online ? '<div class="pmeta">● Online</div>' : ''), 'width:100%') + '<button class="rmexp" style="position:absolute;top:8px;inset-inline-end:8px;z-index:2;margin:0" data-act="unmatch" data-id="' + p.id + '" aria-label="Remove expired match">×</button></div>'; }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No expired matches.</p>';
@@ -1454,8 +1453,21 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
   function hoursLeft(m) { var h = 48 - Math.floor((Date.now() - m.t) / 3600000); return Math.max(h, 0); }
   function vChats() {
     var ids = Object.keys(S.matches).sort(function (a, b) { return S.matches[b].t - S.matches[a].t; });
+    var ly = likesYouList();
     var s = '<div class="scroll"><h2 class="t">Messages</h2>';
-    if (!ids.length) return s + '<div class="empty"><span class="empty-ic">💬</span><b>No messages yet</b><span>When you match, your conversations start here.</span><button class="btn" data-act="tab" data-v="discover">Go to Marriage</button></div></div>';
+    // People who liked you stay here until you act on them (like back ->
+    // match, pass dismisses) or either side unmatches/blocks. Tapping one
+    // opens their profile, where Like starts the match and the chat.
+    if (ly.length) {
+      s += '<h2 class="t">Liked you (' + pd(ly.length) + ')</h2><p class="demo-note" style="text-align:start">These people liked you — tap to view their profile and like them back to start chatting.</p>';
+      s += ly.map(function (p) {
+        return '<button class="crow" data-act="open" data-id="' + p.id + '"><div class="ph">' + photo(p) + '</div><div class="tx"><div class="nm">' + esc(p.name) + (p.ver ? '<span class="vbadge">' + ic('check') + '</span>' : '') + '</div><div class="pv">♥ Liked you' + (S.likedAt[p.id] ? ' · ' + esc(agoTxt(S.likedAt[p.id])) : '') + '</div></div></button>';
+      }).join('');
+    }
+    if (!ids.length) {
+      if (ly.length) return s + '</div>';
+      return s + '<div class="empty"><span class="empty-ic">💬</span><b>No messages yet</b><span>When you match, your conversations start here.</span><button class="btn" data-act="tab" data-v="discover">Go to Marriage</button></div></div>';
+    }
     s += ids.map(function (k) {
       var p = byId(+k), m = S.matches[k];
       if (!p) return '<div class="crowwrap"><button class="crow" disabled><div class="tx"><div class="nm">Profile unavailable</div><div class="pv">This profile is no longer available.</div></div></button><button class="rmexp" data-act="unmatch" data-id="' + k + '" aria-label="Remove match">\u00d7</button></div>';
@@ -1844,7 +1856,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     var lyN = likesYouList().length;
     
     s += '<h2 class="t" style="margin-top:12px">🎯 My goal</h2><div class="seg" role="group">' + [['marriage', 'Marriage'], ['friends', 'Friendship'], ['both', 'Both']].map(function (x) { return '<button data-act="myintent" data-v="' + x[0] + '" aria-pressed="' + (me.intent === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
-    s += '<div class="row2" style="margin-top:12px"><div class="box" data-act="openlikes" style="text-align:center;padding:10px 8px;cursor:pointer"><b style="font-size:18px">❤️ ' + (me.gold ? pd(lyN) : '—') + '</b><div>Likes</div><small style="color:var(--muted)">Get 10x more likes with Gold.</small></div><div class="box" data-act="opencompliments" style="text-align:center;padding:10px 8px;cursor:pointer"><b style="font-size:18px">💬 ' + pd(S.complimentsReceived || 0) + '</b><div>Compliments</div><small style="color:var(--muted)">Kind words people sent you.</small></div></div>';
+    s += '<div class="row2" style="margin-top:12px"><div class="box" data-act="openlikes" style="text-align:center;padding:10px 8px;cursor:pointer"><b style="font-size:18px">❤️ ' + pd(lyN) + '</b><div>Likes</div><small style="color:var(--muted)">Get 10x more likes with Gold.</small></div><div class="box" data-act="opencompliments" style="text-align:center;padding:10px 8px;cursor:pointer"><b style="font-size:18px">💬 ' + pd(S.complimentsReceived || 0) + '</b><div>Compliments</div><small style="color:var(--muted)">Kind words people sent you.</small></div></div>';
     s += '<div class="goldcard" style="margin-top:12px">' + (me.goldEnabled === false ? '<b>⭐ Gold — coming soon</b><span>Gold is coming soon. Check back later.</span>' : (me.gold ? '<b>' + (me.goldPromo ? 'Gold — FREE until 1 Jan 2027' : 'Gold — Active ✓') + '</b><span>' + (me.goldUntil ? 'Active until ' + new Date(me.goldUntil).toLocaleDateString() + '.' : 'Your Gold is active.') + '</span><button class="btn" style="margin-top:8px;background:#2b1d02;color:#F1D27A" data-act="gold">Learn more</button>' : (me.goldUntil && me.goldUntil <= Date.now() ? '<b>Your Gold has ended</b><span>Your Gold ended on ' + new Date(me.goldUntil).toLocaleDateString() + '. Get Gold again to keep your benefits.</span><button class="btn" style="margin-top:8px;background:#2b1d02;color:#F1D27A" data-act="gold">Get Gold again</button>' : '<b>⭐ Gold — $5/month</b><span>Upgrade to Gold to find your partner faster.</span><button class="btn" style="margin-top:8px;background:#2b1d02;color:#F1D27A" data-act="gold">Learn more</button>'))) + '</div>';
     s += '<h2 class="t" style="margin-top:16px">✈️ Travel mode</h2><div class="box">' + (tr ? '<h4>✈ Travelling in ' + esc(tr.city) + ', ' + (flagOf(tr.country) ? flagOf(tr.country) + ' ' : '') + esc(tr.country) + '</h4><p>Your profile appears in ' + esc(tr.city) + ' until ' + new Date(tr.until).toLocaleString() + '.</p><button class="btn ghost" data-act="travelclear">End travel mode</button>' : '<h4>Get seen in other countries</h4><p>Appear in another city for 24 hours.</p><div class="field"><label for="tvcity">City</label><input id="tvcity" maxlength="40" placeholder="e.g. Dubai"></div><div class="field"><label for="tvcountry">Country</label><select id="tvcountry"><option value="">Select country</option>' + COUNTRIES.map(function (c) { return '<option value="' + c + '">' + flagOf(c) + ' ' + c + '</option>'; }).join('') + '</select></div><button class="btn" data-act="travelset">Travel for 24 hours</button>') + '</div>';
 
@@ -2145,6 +2157,19 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     return Promise.all([API.profiles(), API.likesYou(), API.visits ? API.visits() : Promise.resolve([])]).then(function (r) {
       P = r[0].map(normP); S.likedMe = {}; S.likedAt = {}; r[1].forEach(function (i) { var oid = typeof i === 'object' ? i.id : i; S.likedMe[oid] = 1; S.likedAt[oid] = typeof i === 'object' ? (i.t || 0) : 0; });
       S.visits = Array.isArray(r[2]) ? r[2] : [];
+      // Hydrate the deck with people the user already knows: /api/profiles
+      // deliberately excludes anyone already reacted to, so without this
+      // every match partner (and every history entry) rendered as
+      // "Profile unavailable" in Messages after a reload — matches
+      // effectively vanished from chat. Fetch the missing ones through
+      // GET /api/profile/:id (match-gated on the server) and cache them.
+      if (!API.profile) return;
+      var need = {};
+      Object.keys(S.matches || {}).forEach(function (k) { need[+k] = 1; });
+      (S.history || []).slice(-20).forEach(function (id) { need[+id] = 1; });
+      var missing = Object.keys(need).map(function (k) { return +k; }).filter(function (id) { return id && !byId(id); });
+      if (!missing.length) return;
+      return Promise.all(missing.map(function (id) { return API.profile(id).then(function (rp) { if (rp) { var np = normP(rp); if (!byId(np.id)) P.push(np); } }).catch(function () {}); }));
     });
   }
   var typT = null, recT = null;
@@ -2221,10 +2246,10 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     h += '<div class="auth-brand">' + logoSvg('big') + '<h1>Ham<span class="gold">dam</span></h1><p>A safe place for real friendship and halal marriage.</p></div>';
     h += '<div class="auth-card" id="authcard"><div class="auth-steps">' + stp(1, 'Email') + '<div class="abar' + (n > 1 ? ' done' : '') + '"></div>' + stp(2, 'Code') + '<div class="abar' + (n > 2 ? ' done' : '') + '"></div>' + stp(3, 'Verified') + '</div>';
     if (a.step === 'code') {
-      h += '<h2>Enter your code</h2><p class="auth-sub">We sent an 8-digit code to<br><strong>' + esc(a.contact || '') + '</strong></p>';
+      h += '<h2>Enter your code</h2><p class="auth-sub">We sent a 6-digit code to<br><strong>' + esc(a.contact || '') + '</strong></p>';
       if (a.hint) h += '<div class="banner" style="margin-bottom:12px">Test code: <b>' + esc(a.hint) + '</b></div>';
-      h += '<div class="auth-code-row" id="acoderow">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<input type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit ' + (i + 1) + '" maxlength="1">'; }).join('') + '</div>';
-      h += '<p class="auth-err" id="acodeerr">Please enter all 8 digits.</p>';
+      h += '<div class="auth-code-row" id="acoderow">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<input type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit ' + (i + 1) + '" maxlength="1">'; }).join('') + '</div>';
+      h += '<p class="auth-err" id="acodeerr">Please enter all 6 digits.</p>';
       h += '<button class="btn block" style="margin-top:18px" data-act="authverify" id="averifybtn" disabled>Verify &amp; sign in →</button>';
       h += '<div class="auth-code-actions"><button type="button" class="auth-link" data-act="authback">← Use a different email</button><button type="button" class="auth-link" id="aresendbtn" data-act="authresend">Resend code</button></div>';
 
@@ -2232,7 +2257,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       h += '<div class="auth-heart"><svg width="50" height="50" viewBox="0 0 64 64" fill="none"><path d="M32 52C18 41 10 32.5 10 23.4 10 16.6 15.2 11.5 21.6 11.5c4.2 0 8.2 2.3 10.4 5.9 2.2-3.6 6.2-5.9 10.4-5.9 6.4 0 11.6 5.1 11.6 11.9C54 32.5 46 41 32 52Z" fill="#b54a68"/><path d="M21.5 32.5 28.5 39l13-14" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>';
       h += '<h2 style="text-align:center">You\'re in!</h2><p class="auth-sub" style="text-align:center">Your email is verified.</p>'; if (a.contact) h += '<div style="text-align:center"><span class="auth-pill">' + esc(a.contact) + '</span></div>';
     } else {
-      h += '<h2>Welcome</h2><p class="auth-sub">Enter your email address and we will send you an 8-digit sign-in code. No password needed.</p>';
+      h += '<h2>Welcome</h2><p class="auth-sub">Enter your email address and we will send you a 6-digit sign-in code. No password needed.</p>';
       h += '<div class="field"><label for="acontact">Email address</label><input id="acontact" type="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="you@example.com" value="' + esc(a.contact || '') + '"></div><p class="auth-err" id="aerr">Please enter a valid email address.</p>';
       h += '<button class="btn block" style="margin-top:18px" data-act="authstart">Send code <span style="color:var(--gold)">→</span></button>';
       h += '<div class="auth-divider"><span>or continue with</span></div>';
@@ -2251,13 +2276,13 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
   function bindAuthCode() {
     var boxes = app.querySelectorAll('#acoderow input');
     var vb = document.getElementById('averifybtn');
-    function refresh() { if (vb) vb.disabled = authCodeValue().length !== 8; }
+    function refresh() { if (vb) vb.disabled = authCodeValue().length !== 6; }
     function clearErr() { var e = document.getElementById('acodeerr'); if (e) e.classList.remove('show'); }
     for (var i = 0; i < boxes.length; i++) (function (input, i) {
       input.addEventListener('input', function () {
         var d = input.value.replace(/\D/g, '');
-        if (d.length > 1) { d.split('').slice(0, 8).forEach(function (ch, j) { boxes[j].value = ch; boxes[j].classList.add('filled'); }); boxes[Math.min(d.length, 8) - 1].focus(); }
-        else { input.value = d; input.classList.toggle('filled', d.length === 1); if (d && i < 7) boxes[i + 1].focus(); }
+        if (d.length > 1) { d.split('').slice(0, 6).forEach(function (ch, j) { boxes[j].value = ch; boxes[j].classList.add('filled'); }); boxes[Math.min(d.length, 6) - 1].focus(); }
+        else { input.value = d; input.classList.toggle('filled', d.length === 1); if (d && i < 5) boxes[i + 1].focus(); }
         clearErr(); refresh();
       });
       input.addEventListener('keydown', function (e) {
@@ -2372,11 +2397,11 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     function topId() { var c = app.querySelector('.pcard:not(.back)'); return c ? +c.dataset.id : 0; }
     switch (a) {
       case 'tab': S.tab = v; render(); if (v === 'discover' && !API.demo) refreshData().then(render).catch(function () {}); break;
-      case 'openlikes': if (!me.gold) { goldSheet(); break; } S.tab = 'explore'; S.exploreTab = 'foryou'; render(); break;
-      case 'opencompliments': if (!me.gold) { goldSheet(); break; } S.tab = 'chats'; render(); break;
+      case 'openlikes': S.tab = 'explore'; S.exploreTab = 'foryou'; render(); break; // Gold is OFF — the old goldSheet() here was a dead end ("coming soon") for every tap on Likes
+      case 'opencompliments': S.tab = 'chats'; render(); break; // same dead end as openlikes while Gold is off
       case 'refresh': deckLoading = true; render(); refreshData().then(function () { deckLoading = false; render(); }).catch(function (e) { deckLoading = false; toast(errText(e)); render(); }); break;
       case 'authstart': { var ct = (document.getElementById('acontact').value || '').trim(); if (!/^\S+@\S+\.\S+$/.test(ct)) { var ae = document.getElementById('aerr'); if (ae) ae.classList.add('show'); var ac = document.getElementById('authcard'); if (ac) { ac.classList.remove('auth-shake'); void ac.offsetWidth; ac.classList.add('auth-shake'); } break; } if (authSending) break; authSending = true; var sbHtml = b.innerHTML; b.disabled = true; b.textContent = 'Sending\u2026'; API.authStart(ct).then(function (r) { authSending = false; S.auth = { step: 'code', contact: ct, hint: r && r.devCode, sentAt: Date.now() }; saveAuth(); renderAuth(); }).catch(function (e) { authSending = false; b.disabled = false; b.innerHTML = sbHtml; toast(errText(e)); }); break; }
-      case 'authverify': { var cd = authCodeValue(); if (cd.length !== 8) { var ce = document.getElementById('acodeerr'); if (ce) ce.classList.add('show'); var cr = document.getElementById('acoderow'); if (cr) { cr.classList.remove('auth-shake'); void cr.offsetWidth; cr.classList.add('auth-shake'); } break; } if (authVerifying) break; authVerifying = true; b.disabled = true; API.authVerify(S.auth.contact, cd).then(function () { authVerifying = false; stopAuthResend(); clearAuth(); S.auth.step = 'done'; renderAuth(); setTimeout(boot, 900); }).catch(function (e) { authVerifying = false; b.disabled = (authCodeValue().length !== 8); if (e && e.code === 'bad_code' && S.auth && S.auth.sentAt && Date.now() - S.auth.sentAt > 10 * 60 * 1000) { toast('This code expired. Tap Resend for a new one.'); } else { toast(errText(e)); } }); break; }
+      case 'authverify': { var cd = authCodeValue(); if (cd.length !== 6) { var ce = document.getElementById('acodeerr'); if (ce) ce.classList.add('show'); var cr = document.getElementById('acoderow'); if (cr) { cr.classList.remove('auth-shake'); void cr.offsetWidth; cr.classList.add('auth-shake'); } break; } if (authVerifying) break; authVerifying = true; b.disabled = true; API.authVerify(S.auth.contact, cd).then(function () { authVerifying = false; stopAuthResend(); clearAuth(); S.auth.step = 'done'; renderAuth(); setTimeout(boot, 900); }).catch(function (e) { authVerifying = false; b.disabled = (authCodeValue().length !== 6); if (e && e.code === 'bad_code' && S.auth && S.auth.sentAt && Date.now() - S.auth.sentAt > 10 * 60 * 1000) { toast('This code expired. Tap Resend for a new one.'); } else { toast(errText(e)); } }); break; }
       case 'authback': stopAuthResend(); S.auth = { step: 'contact', contact: S.auth && S.auth.contact }; saveAuth(); renderAuth(); break;
       case 'authresend': { var ct2 = S.auth && S.auth.contact; if (!ct2) break; if (authResending) break; authResending = true; var rbtn = b; rbtn.disabled = true; API.authStart(ct2).then(function (r) { authResending = false; S.auth.hint = r && r.devCode; S.auth.sentAt = Date.now(); saveAuth(); var b = app.querySelectorAll('#acoderow input'); for (var i = 0; i < b.length; i++) { b[i].value = ''; b[i].classList.remove('filled'); } var vb2 = document.getElementById('averifybtn'); if (vb2) vb2.disabled = true; if (b[0]) b[0].focus(); startAuthResend(); toast('Code sent again'); }).catch(function (e) { authResending = false; rbtn.disabled = false; toast(errText(e)); }); break; }
       case 'authsocial': { if (v === 'Google' && !API.demo && API.authOauth) { b.disabled = true; location.href = 'https://sbuuahzeaktzxmbynvjc.supabase.co/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/'); break; } var sn = document.getElementById('asocialnote'); if (sn) { sn.textContent = v + ' sign-in is not connected yet — coming soon.'; sn.classList.add('show'); } break; }
