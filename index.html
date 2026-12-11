@@ -31,6 +31,16 @@
 #app .tab[aria-current="page"] svg{position:absolute!important;top:-24px!important;left:50%!important;margin:0 0 0 -26px!important;width:52px!important;height:52px!important;padding:14px!important;box-sizing:border-box!important;z-index:20!important;transform:none!important;animation:glassyTabBounce3 .55s cubic-bezier(.2,.9,.3,1.35) both!important}
 @keyframes glassyTabBounce3{0%{transform:translateY(10px) scale(.8)}55%{transform:translateY(-4px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
 @media (prefers-reduced-motion:reduce){#app .tab[aria-current="page"] svg{animation:none!important}}
+
+/* ===== BOTTOM NAV NO RISE — colour 3D INSIDE pill (Hamid 2026-12-12) LAST BLOCK ===== */
+#app .tabs{height:68px!important;margin:10px 14px calc(12px + env(safe-area-inset-bottom,0px))!important;padding:6px 8px!important;overflow:hidden!important;align-items:stretch!important}
+#app .tab{height:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;overflow:hidden!important;transform:none!important}
+#app .tab svg{width:24px!important;height:24px!important;margin:0!important;transform:none!important;animation:none!important;flex:none!important}
+#app .tab span:not(.dot){position:static!important;margin:0!important;font-size:11.5px!important;line-height:1.1!important}
+#app .tab[aria-current="page"] svg{width:38px!important;height:38px!important;padding:9px!important;box-sizing:border-box!important;margin:0!important;border-radius:50%!important;transform:none!important;animation:none!important;background-color:var(--tc2)!important;background-image:radial-gradient(circle at 32% 24%,rgba(255,255,255,.85) 0%,rgba(255,255,255,.25) 28%,transparent 52%),linear-gradient(145deg,var(--tc1) 0%,var(--tc2) 52%,var(--tc3) 100%)!important;color:#fff!important;stroke:#fff!important;box-shadow:0 6px 16px var(--tglow),inset 0 2px 2px rgba(255,255,255,.85),inset 0 -5px 8px rgba(0,0,0,.32)!important}
+#app .tab[aria-current="page"] span:not(.dot){font-size:11.5px!important}
+#app .tab:active{transform:scale(.94)!important}
+#app .tab[aria-current="page"]:active svg{transform:scale(.9)!important}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" type="image/png" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hamdam"></head><body>
 <title>Hamdam</title><script>window.HAMDAM_CONFIG={mode:"remote",baseUrl:"https://hamdam-server.onrender.com"}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1121,6 +1131,20 @@ html[data-theme="dark"]{--gb:#454a5c;--gb-hi:rgba(255,255,255,.14);--gb-sh:rgba(
 #app .tab[aria-current="page"] span:not(.dot){color:#E91E63!important;font-weight:900!important;font-size:12px!important}
 #app .tab .dot{z-index:30!important}
 @media (prefers-reduced-motion:reduce){#app .tab[aria-current="page"] svg{animation:none!important}}
+
+/* ===== BOTTOM NAV CLICK COLOUR 3D PER TAB (Hamid 2026-12-12) LAST BLOCK ===== */
+#app .tab[data-v="discover"]{--tc1:#ff5c9e;--tc2:#E91E63;--tc3:#ad1457;--tglow:rgba(233,30,99,.55)}
+#app .tab[data-v="explore"]{--tc1:#ffb74d;--tc2:#f59e0b;--tc3:#e65100;--tglow:rgba(245,158,11,.55)}
+#app .tab[data-v="chats"]{--tc1:#42a5f5;--tc2:#1877F2;--tc3:#0d47a1;--tglow:rgba(24,119,242,.55)}
+#app .tab[data-v="me"]{--tc1:#ba68c8;--tc2:#7c3aed;--tc3:#4527a0;--tglow:rgba(124,58,237,.55)}
+#app .tabs{overflow:visible!important}
+#app .tab{overflow:visible!important;transition:transform .15s ease!important}
+#app .tab:active{transform:scale(.94)!important}
+#app .tab[aria-current="page"]{color:var(--tc2)!important}
+#app .tab[aria-current="page"] svg{background-color:var(--tc2)!important;background-image:radial-gradient(circle at 32% 24%,rgba(255,255,255,.85) 0%,rgba(255,255,255,.25) 28%,transparent 52%),linear-gradient(145deg,var(--tc1) 0%,var(--tc2) 52%,var(--tc3) 100%)!important;color:#fff!important;stroke:#fff!important;box-shadow:0 16px 32px var(--tglow),0 6px 14px rgba(0,0,0,.22),0 0 0 4px #fff,0 0 0 7px var(--tglow),inset 0 2.5px 2px rgba(255,255,255,.85),inset 0 -6px 10px rgba(0,0,0,.32),inset 3px 0 8px rgba(255,255,255,.18),inset -3px 0 8px rgba(0,0,0,.16)!important;transition:transform .15s ease,box-shadow .2s ease!important;overflow:visible!important;position:relative!important;z-index:20!important}
+#app .tab[aria-current="page"]:active svg{transform:scale(.9)!important;box-shadow:0 8px 18px var(--tglow),0 0 0 4px #fff,0 0 0 7px var(--tglow),inset 0 2px 2px rgba(255,255,255,.8),inset 0 -4px 8px rgba(0,0,0,.35)!important}
+#app .tab[aria-current="page"] span:not(.dot){background:linear-gradient(90deg,var(--tc1),var(--tc2),var(--tc3))!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:var(--tc2)!important;font-weight:900!important}
+@media (prefers-reduced-motion:reduce){#app .tab,#app .tab[aria-current="page"] svg{transition:none!important}}
 </style>
 <script>
 (function () {
