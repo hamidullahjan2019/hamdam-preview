@@ -604,7 +604,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
         return Promise.resolve({ status: 'pending' });
       },
       checkout: function () { return Promise.resolve({ ok: true, trial: true }); },
-      boost: function () { return Promise.resolve({ ok: true, until: Date.now() + 24 * 3600000, nextAt: Date.now() + 7 * 86400000 }); },
+      boost: function () { return Promise.resolve({ ok: true, until: Date.now() + 3 * 3600000, nextAt: Date.now() + 86400000 }); },
       voiceIntroUpload: function (dataUrl) { return Promise.resolve(dataUrl); },
       voiceIntro: function (url, dur) { return Promise.resolve({ ok: true, voiceIntro: { url: url, dur: dur, t: Date.now() } }); },
       adminCheck: function () { return Promise.resolve({ admin: false }); },
@@ -797,7 +797,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
   var API = CFG.mode === 'remote' ? RemoteAPI(CFG) : DemoAPI();
   var NETERR = 'Connection failed. Try again.';
   function errText(e) {
-    var c = e && e.code, M = { bad_code: 'Wrong code', age_invalid: 'You must be 18 or older to sign up.', rate_limited: 'Too many attempts. Try again a little later.', blocked: 'This is not allowed.', not_matched: 'You need to match first.', chat_limit: 'Chat limit reached', limit_reached: 'Daily limit reached. Get Gold for more.', not_gold: 'This feature is only for Gold.', unauthorized: 'Log in again.', women_first: 'Only the woman can send the first message.', no_profile: 'Complete your profile first.', bad_media: 'This file is not accepted.', empty: 'Message is empty.', server_error: 'Something went wrong. Try again.', billing_not_configured: 'Payment is not connected yet.', boost_cooldown: 'You already used your free Boost this week.' };
+    var c = e && e.code, M = { bad_code: 'Wrong code', age_invalid: 'You must be 18 or older to sign up.', rate_limited: 'Too many attempts. Try again a little later.', blocked: 'This is not allowed.', not_matched: 'You need to match first.', chat_limit: 'Chat limit reached', limit_reached: 'Daily limit reached. Get Gold for more.', not_gold: 'This feature is only for Gold.', unauthorized: 'Log in again.', women_first: 'Only the woman can send the first message.', no_profile: 'Complete your profile first.', bad_media: 'This file is not accepted.', empty: 'Message is empty.', server_error: 'Something went wrong. Try again.', billing_not_configured: 'Payment is not connected yet.', boost_cooldown: 'You already used your free Boost today.' };
     return (c && M[c]) || NETERR;
   }
 
@@ -837,7 +837,8 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
   function langKey(e, w) { if (e.key !== 'Enter') return; e.preventDefault(); var v = ((e.target && e.target.value) || '').trim(); if (!v) return; var found = null; for (var i = 0; i < LANGS.length; i++) { if (LANGS[i].toLowerCase() === v.toLowerCase()) { found = LANGS[i]; break; } } if (found) { langPick(found, w); return; } var box = document.getElementById(w === 0 ? 'elangsug' : 'olangsug'), first = box && box.querySelector('button'); if (first) langPick(first.dataset.t, w); else toast('No language matches that name.'); }
   function flagOf(c) { var k = COUNTRY_CODE[c]; if (!k) return ''; return String.fromCodePoint.apply(null, k.split('').map(function (ch) { return 127397 + ch.charCodeAt(0); })); }
   function agoTxt(t) { if (!t) return ''; var d = Math.max(0, Date.now() - t), h = Math.floor(d / 3600000); if (h < 1) return 'Just now'; if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago'); var dd = Math.floor(h / 24); return dd + (dd === 1 ? ' day ago' : ' days ago'); }
-  function boostLeftTxt(until) { var ms = (until || 0) - Date.now(); if (ms <= 0) return ''; var h = Math.floor(ms / 3600000), m = Math.round((ms % 3600000) / 60000); return (h ? h + 'h ' : '') + m + 'm'; }
+  function boostLeftTxt(until) { var ms = (until || 0) - Date.now(); if (ms <= 0) return ''; var mins = Math.floor(ms / 60000), h = Math.floor(mins / 60), m = mins % 60; return (h ? h + 'h ' : '') + m + 'm'; }
+  function boostUntilEff() { var u = me.boostUntil || 0, l = me.boostLastAt || 0; if (l && u > l + 3 * 3600000) u = l + 3 * 3600000; return u; }
   function activeTravel() { var t = me.travel; return (t && t.until && t.until > Date.now()) ? t : null; }
   function activeLbl(p) { if (!p) return ''; if (p.online || (p.seen && Date.now() - p.seen < 120000)) return '<span style="color:var(--ok)">● Online</span>'; if (!p.seen) return ''; var d = new Date(p.seen), hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); if (d.toDateString() === new Date().toDateString()) return 'Last seen ' + hh; var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return 'Last seen ' + d.getDate() + ' ' + MON[d.getMonth()] + ', ' + hh; }
 
@@ -1287,7 +1288,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     return '<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Profile ' + pd(pct) + '% complete</b><button class="btn ghost" style="padding:6px 10px" data-act="editme">Complete it</button></div><div class="pbar" style="margin-top:8px"><i style="width:' + pct + '%"></i></div></div>';
   }
   function durTxt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-  function boostNextTxt() { var last = me.boostLastAt || 0; if (!last) return ''; var next = last + 7 * 86400000; if (next <= Date.now()) return ''; return 'Next free Boost: ' + new Date(next).toLocaleDateString(); }
+  function boostNextTxt() { var last = me.boostLastAt || 0; if (!last) return ''; var next = last + 86400000; if (next <= Date.now()) return ''; return 'Next free Boost: ' + new Date(next).toLocaleString(); }
   function voiceIntroHTML(p) {
     var v = p && p.voiceIntro;
     if (!v || !v.url) return '';
@@ -1323,7 +1324,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     html += '<div class="box"><h4>Verified profile</h4>' + (p.ver === 2 ? '<p>✓ Your profile has been verified.</p>' : (p.ver === 1 ? '<p>Your verification is under review.</p>' : '<p>Your profile is not verified yet.</p><button class="btn" data-act="verify">Verify your profile</button>')) + '</div>';
     html += '<button class="btn block" data-act="shareme" style="margin-top:12px">' + ic('send') + ' Share profile</button>';
     html += '<button class="btn block" data-act="boost" style="margin-top:8px;background:#0E9F8A;color:#fff">Boost my profile</button>';
-    html += ((me.boostUntil && me.boostUntil > Date.now()) ? '<p class="demo-note" style="margin-top:8px">⚡ Boosted ✓ — ' + boostLeftTxt(me.boostUntil) + ' left</p>' : (boostNextTxt() ? '<p class="demo-note" style="margin-top:8px">' + boostNextTxt() + '</p>' : ''));
+    html += ((boostUntilEff() > Date.now()) ? '<p class="demo-note" style="margin-top:8px">⚡ Boosted ✓ — ' + boostLeftTxt(boostUntilEff()) + ' left</p>' : (boostNextTxt() ? '<p class="demo-note" style="margin-top:8px">' + boostNextTxt() + '</p>' : ''));
     return html;
   }
   function myEditHTML() {
@@ -1436,7 +1437,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
     var outF = ly.filter(function (p) { return inF.indexOf(p) === -1; });
     s += '<h2 class="t">Likes in your filters (' + pd(inF.length) + ')</h2>';
     s += inF.length ? '<div class="grid2">' + inF.map(function (p) { return gcardHtml(p); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No likes just yet. They\'ll appear here when you get them.</p>';
-    s += '<div class="box" style="margin-top:12px"><h4>Get more visits and likes</h4><p>Boost your profile for 24 hours — free, once a week.</p>' + ((me.boostUntil && me.boostUntil > Date.now()) ? '<p><b>Boosted ✓</b> — ' + boostLeftTxt(me.boostUntil) + ' left.</p><button class="btn" data-act="boost">Boost again</button>' : '<button class="btn" data-act="boost">Boost for 24 hours — free</button>') + '</div>';
+    s += '<div class="box" style="margin-top:12px"><h4>Get more visits and likes</h4><p>Boost your profile for 3 hours — free, once a day.</p>' + ((boostUntilEff() > Date.now()) ? '<p><b>Boosted ✓</b> — ' + boostLeftTxt(boostUntilEff()) + ' left.</p>' : '<button class="btn" data-act="boost">Boost for 3 hours — free</button>') + (boostNextTxt() && boostUntilEff() <= Date.now() ? '<p>' + boostNextTxt() + '</p>' : '') + '</div>';
     s += '<h2 class="t">All other likes (' + pd(outF.length) + ')</h2>';
     s += outF.length ? '<div class="grid2">' + outF.map(function (p) { return gcardHtml(p, '<div class="pmeta">' + agoTxt(S.likedAt[p.id]) + '</div>'); }).join('') + '</div>' : '<p class="demo-note" style="text-align:start">No other likes.</p>';
     var exp = Object.keys(S.matches).filter(function (k) { var m = S.matches[k]; return Date.now() - m.t > 48 * 3600000 && !m.firstReal; }).map(function (k) { return byId(+k); }).filter(Boolean);
@@ -2442,7 +2443,7 @@ h2.t{font-size:21px;letter-spacing:-.01em;margin:10px 0 12px}
       case 'unblock': API.unblock(id).catch(function (e) { toast(errText(e)); }); delete S.blocked[id]; S.blockedUsers = (S.blockedUsers || []).filter(function (x) { return x.id !== id; }); closeSheet(); blockedSheet(); toast('Unblocked'); refreshData().then(render).catch(function () {}); break;
       case 'gold': goldSheet(); break;
       case 'goldon': if (me.gold) { closeSheet(); break; } startGold(function () { closeSheet(); render(); }); break;
-      case 'boost': if (me.boostUntil && me.boostUntil > Date.now()) { toast('Already boosted — ' + boostLeftTxt(me.boostUntil) + ' left'); break; } API.boost().then(function (r) { if (r && r.until) { me.boostUntil = r.until; if (r.nextAt) me.boostLastAt = r.nextAt - 7 * 86400000; saveMe(); } if (r && r.active) { toast('Already boosted — ' + boostLeftTxt(r.until) + ' left'); } else { toast('Boosted for 24 hours ✓'); } render(); }).catch(function (e) { if (e && e.code === 'boost_cooldown' && e.nextAt) toast('Next free Boost: ' + new Date(e.nextAt).toLocaleDateString()); else toast(errText(e)); }); break;
+      case 'boost': if (boostUntilEff() > Date.now()) { toast('Already boosted — ' + boostLeftTxt(boostUntilEff()) + ' left'); break; } API.boost().then(function (r) { if (r && r.until) { me.boostUntil = r.until; if (r.nextAt) me.boostLastAt = r.nextAt - 86400000; saveMe(); } if (r && r.active) { toast('Already boosted — ' + boostLeftTxt(r.until) + ' left'); } else { toast('Boosted for 3 hours ✓'); } render(); }).catch(function (e) { if (e && e.code === 'boost_cooldown' && e.nextAt) toast('Next free Boost: ' + new Date(e.nextAt).toLocaleString()); else toast(errText(e)); }); break;
       case 'mchat': chatOpen(id); break;
       case 'notifopen': closeSheet(); if (v === 'admin') { adminSheet(); break; } if (v === 'photoreq') { photoReqSheet(id); break; } if (v !== 'open' && !S.matches[id]) { toast('That chat is no longer available.'); break; } if (v === 'open') openProfile(id); else chatOpen(id); break;
       case 'mclose': var mm = app.querySelector('.match'); if (mm) mm.remove(); break;
