@@ -1265,6 +1265,14 @@ html,body{overflow-x:hidden!important}
 #app .top .icon-btn{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;flex:0 0 auto!important}
 #app .top .icon-btn svg{width:19px!important;height:19px!important}
 @media (max-width:380px){#app .topname{font-size:21px!important}#app .top .logo svg{width:30px!important;height:30px!important}#app .top .icon-btn{width:33px!important;height:33px!important;min-width:33px!important}#app .top{padding:10px 8px 4px!important;gap:4px!important}#app .top>div:last-child{gap:4px!important}}
+/* ===== CALL OPTIONS (Hamid 2026-12-20: more call buttons) ===== */
+#app .callgrid{display:grid!important;grid-template-columns:repeat(4,72px)!important;gap:16px 10px!important;justify-content:center!important;margin-top:8px!important}
+#app .callopt{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;background:none!important;border:0!important;color:#fff!important;font:inherit!important;font-size:12px!important;cursor:pointer!important;padding:0!important}
+#app .callopt .cic{width:58px!important;height:58px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:rgba(255,255,255,.16)!important;border:1.5px solid rgba(255,255,255,.35)!important;font-size:24px!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.35)!important}
+#app .callopt.off .cic{background:var(--danger)!important;border-color:var(--danger)!important}
+#app .callopt.end .cic{background:#e53935!important;border-color:#e53935!important;width:66px!important;height:66px!important;font-size:28px!important}
+#app .callopt.accept .cic{background:#22c55e!important;border-color:#22c55e!important;width:66px!important;height:66px!important}
+#app #callpill{position:absolute!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;z-index:65!important;background:#22c55e!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:10px 18px!important;font:inherit!important;font-weight:800!important;box-shadow:0 10px 26px rgba(0,0,0,.35)!important;cursor:pointer!important}
 /* ===== CHAT ABOVE BOTTOM NAV (Hamid screenshot 2026-12-20) =====
    .tabs had z-index:50 and .layer (chat/profile overlay) z-index:30, so the
    floating bottom nav covered the chat composer and recording bar.
@@ -2330,7 +2338,7 @@ html,body{overflow-x:hidden!important}
     var wfHold = (me.g === 'm' && p.g === 'f' && p.womenFirst && !m.msgs.some(function (x) { return x.f === 'them'; }));
     var l = document.createElement('div'); l.className = 'layer'; l.setAttribute('role', 'dialog'); l.setAttribute('aria-label', 'Chat with ' + p.name);
     l.innerHTML = '<div class="chead"><button class="icon-btn" data-act="chatclose" aria-label="Back">' + ic('back', 'flip') + '</button><div class="ph">' + photo(p) + '</div><div class="nm">' + esc(p.name) + (p.ver ? ' <span class="vbadge" style="display:inline-grid">' + ic('check') + '</span>' : '') + '<small>' + activeLbl(p) + '</small></div>' +
-      (API.features.calls ? '<button class="icon-btn" data-act="call" data-k="voice" data-id="' + id + '" aria-label="Voice call">' + ic('phone') + '</button>' : '') +
+      (API.features.calls ? '<button class="icon-btn" data-act="call" data-k="voice" data-id="' + id + '" aria-label="Voice call">' + ic('phone') + '</button><button class="icon-btn" data-act="call" data-k="video" data-id="' + id + '" aria-label="Video call">\u{1F4F9}</button>' : '') +
       '<button class="icon-btn" data-act="reportmenu" data-id="' + id + '" aria-label="More">' + ic('dots') + '</button></div>' +
       '<div class="banner" id="cban">' + ic('shield') + '<div>For your safety: do not share your personal number, address or money. Report suspicious behaviour.</div></div>' +
       '<div class="msgs" id="msgs" aria-live="polite"></div><div id="cwarn"></div>' +
@@ -2533,6 +2541,7 @@ html,body{overflow-x:hidden!important}
     if (callTimer) { clearInterval(callTimer); callTimer = null; }
     callElapsed = 0;
     var co = app.querySelector('.callov'); if (co) co.remove();
+    var cp = document.getElementById('callpill'); if (cp) cp.remove();
   }
   var callEndT = null;
   function callEndedOverlay(title, sub) {
@@ -2564,13 +2573,24 @@ html,body{overflow-x:hidden!important}
     var h = '<b style="font-size:20px">' + esc(p.name) + '</b><div id="callstate">' + state + '</div><div id="calltime" style="font-size:26px">0:00</div>';
     if (withVideo) h = '<video class="remote" id="callremote" autoplay playsinline></video><video class="local" id="callme" autoplay muted playsinline></video>' + h;
     else h = '<audio id="callremote" autoplay></audio><div class="ph">' + art(p) + '</div>' + h;
-    h += '<div class="callrow"><button class="callbtn" data-act="callmute" data-id="' + p.id + '">Mute</button>' + (kind === 'video' ? '<button class="callbtn" data-act="callcam" data-id="' + p.id + '">Camera off</button>' : '') + '<button class="endcall" data-act="endcall" data-id="' + p.id + '">End call</button></div>';
+    function copt(act, icon, label, cls) { return '<button class="callopt ' + (cls || '') + '" data-act="' + act + '" data-id="' + p.id + '"><span class="cic">' + icon + '</span><span class="clab">' + label + '</span></button>'; }
+    h += '<div class="callgrid">' +
+      copt('callmute', '\u{1F399}\uFE0F', 'Mute') +
+      copt('callspeaker', '\u{1F50A}', 'Speaker') +
+      (kind === 'video' ? copt('callcam', '\u{1F4F9}', 'Camera') + copt('callflip', '\u{1F504}', 'Flip') : copt('callvideo', '\u{1F4F9}', 'Video')) +
+      copt('callhold', '\u23F8\uFE0F', 'Hold') +
+      copt('callchat', '\u{1F4AC}', 'Chat') +
+      copt('endcall', '\u{1F4DE}', 'End', 'end') +
+      '</div>';
     o.innerHTML = h; app.appendChild(o);
   }
   function callIncoming(p, kind) {
     var old = app.querySelector('.callov'); if (old) old.remove();
     var o = document.createElement('div'); o.className = 'callov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Incoming call');
-    o.innerHTML = '<div class="ph">' + art(p) + '</div><div><b style="font-size:20px">' + esc(p.name) + '</b><div>Incoming ' + (kind === 'video' ? 'video' : 'voice') + ' call…</div></div><div class="callrow"><button class="callbtn" data-act="callaccept" data-id="' + p.id + '">Accept</button><button class="endcall" data-act="calldecline" data-id="' + p.id + '">Decline</button></div>';
+    o.innerHTML = '<div class="ph">' + art(p) + '</div><div><b style="font-size:20px">' + esc(p.name) + '</b><div>Incoming ' + (kind === 'video' ? 'video' : 'voice') + ' call…</div></div><div class="callgrid" style="grid-template-columns:repeat(3,72px)">' +
+      '<button class="callopt" data-act="callmessage" data-id="' + p.id + '"><span class="cic">\u{1F4AC}</span><span class="clab">Message</span></button>' +
+      '<button class="callopt accept" data-act="callaccept" data-id="' + p.id + '"><span class="cic">\u{1F4DE}</span><span class="clab">Accept</span></button>' +
+      '<button class="callopt end" data-act="calldecline" data-id="' + p.id + '"><span class="cic">\u{1F4DE}</span><span class="clab">Decline</span></button></div>';
     app.appendChild(o); ringStart();
   }
   function callMakePc(id) {
@@ -2621,17 +2641,68 @@ html,body{overflow-x:hidden!important}
       return pc.setRemoteDescription(new RTCSessionDescription(offer)).then(function () { callFlushIce(); return pc.createAnswer(); }).then(function (ans) { return pc.setLocalDescription(ans).then(function () { return callSignal(id, 'answer', { sdp: ans.sdp, type: 'answer' }); }); }).then(function () { if (call && call.id === id) { call.state = 'active'; callSetState(kind === 'video' ? 'Video call' : 'Voice call'); callStartTimer(); } });
     }).catch(function () { if (call && call.id === id) callTeardown(); toast('Could not access the microphone. Check permissions and try again.'); });
   }
+  function callLab(b, txt) { var l = b && b.querySelector('.clab'); if (l) l.textContent = txt; }
   function toggleMute(b) {
     if (!call || !call.stream) return;
-    var muted = false;
-    call.stream.getAudioTracks().forEach(function (tr) { tr.enabled = !tr.enabled; muted = !tr.enabled; });
-    if (b) { b.textContent = muted ? 'Unmute' : 'Mute'; b.classList.toggle('off', muted); }
+    call.muted = !call.muted;
+    call.stream.getAudioTracks().forEach(function (tr) { tr.enabled = !call.muted && !call.hold; });
+    if (b) { callLab(b, call.muted ? 'Unmute' : 'Mute'); b.classList.toggle('off', !!call.muted); }
   }
   function toggleCam(b) {
     if (!call || !call.stream) return;
-    var off = false;
-    call.stream.getVideoTracks().forEach(function (tr) { tr.enabled = !tr.enabled; off = !tr.enabled; });
-    if (b) { b.textContent = off ? 'Camera on' : 'Camera off'; b.classList.toggle('off', off); }
+    call.camOff = !call.camOff;
+    call.stream.getVideoTracks().forEach(function (tr) { tr.enabled = !call.camOff && !call.hold; });
+    if (b) { callLab(b, call.camOff ? 'Camera on' : 'Camera'); b.classList.toggle('off', !!call.camOff); }
+  }
+  function toggleSpeaker(b) {
+    if (!call) return;
+    call.speakerLow = !call.speakerLow;
+    var v = document.getElementById('callremote'); if (v) v.volume = call.speakerLow ? 0.25 : 1;
+    if (b) { callLab(b, call.speakerLow ? 'Speaker off' : 'Speaker'); b.classList.toggle('off', !!call.speakerLow); }
+  }
+  function toggleHold(b) {
+    if (!call || !call.stream) return;
+    call.hold = !call.hold;
+    call.stream.getAudioTracks().forEach(function (tr) { tr.enabled = !call.hold && !call.muted; });
+    call.stream.getVideoTracks().forEach(function (tr) { tr.enabled = !call.hold && !call.camOff; });
+    var v = document.getElementById('callremote'); if (v) v.volume = call.hold ? 0 : (call.speakerLow ? 0.25 : 1);
+    callSetState(call.hold ? 'On hold' : (call.kind === 'video' ? 'Video call' : 'Voice call'));
+    if (b) { callLab(b, call.hold ? 'Resume' : 'Hold'); b.classList.toggle('off', !!call.hold); }
+  }
+  function flipCam() {
+    if (!call || !call.stream || !call.pc) return;
+    var next = call.facing === 'environment' ? 'user' : 'environment';
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: next } }).then(function (st) {
+      if (!call || !call.stream) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      var nt = st.getVideoTracks()[0]; if (!nt) return;
+      var sender = call.pc.getSenders().filter(function (x) { return x.track && x.track.kind === 'video'; })[0];
+      var done = function () {
+        call.stream.getVideoTracks().forEach(function (t) { call.stream.removeTrack(t); t.stop(); });
+        call.stream.addTrack(nt); call.facing = next;
+        nt.enabled = !call.camOff && !call.hold;
+        var me = document.getElementById('callme'); if (me) me.srcObject = call.stream;
+      };
+      if (sender && sender.replaceTrack) sender.replaceTrack(nt).then(done).catch(function () { nt.stop(); toast('Could not flip the camera'); });
+      else done();
+    }).catch(function () { toast('No other camera found'); });
+  }
+  function callToChat() {
+    var o = app.querySelector('.callov'); if (o) o.style.display = 'none';
+    if (!document.getElementById('callpill')) {
+      var pill = document.createElement('button'); pill.id = 'callpill'; pill.setAttribute('data-act', 'callrestore');
+      pill.textContent = '\u{1F4DE} Back to call'; app.appendChild(pill);
+    }
+    if (call) chatOpen(call.id);
+  }
+  function callRestore() {
+    var o = app.querySelector('.callov'); if (o) o.style.display = '';
+    var pill = document.getElementById('callpill'); if (pill) pill.remove();
+  }
+  function callSwitchVideo() {
+    if (!call) return;
+    var id = call.id;
+    endCall(true);
+    setTimeout(function () { startCall(id, 'video'); }, 600);
   }
   function onCallEvent(e) {
     var id = e.from, p = byId(id);
@@ -3334,6 +3405,13 @@ html,body{overflow-x:hidden!important}
       case 'calldecline': declineCall(); break;
       case 'callmute': toggleMute(b); break;
       case 'callcam': toggleCam(b); break;
+      case 'callspeaker': toggleSpeaker(b); break;
+      case 'callhold': toggleHold(b); break;
+      case 'callflip': flipCam(); break;
+      case 'callchat': callToChat(); break;
+      case 'callrestore': callRestore(); break;
+      case 'callvideo': callSwitchVideo(); break;
+      case 'callmessage': { var _cmid = id; declineCall(); setTimeout(function () { chatOpen(_cmid); }, 300); break; }
       case 'delvideo': me.video=null; saveMe(); S.myProfTab='edit'; myProfile(); toast('Video deleted'); break; case 'delmyph': var _dimg = document.querySelector('img[data-act="viewmyphoto"][data-i="' + b.dataset.i + '"]'); if ((me.photos||[]).length <= 3 && !(_dimg && _dimg.dataset.broken)) { toast('Keep at least 3 photos on your profile.'); break; } me.photos.splice(+b.dataset.i, 1); saveMe(); S.myProfTab='edit'; myProfile(); toast('Photo deleted'); break;
       case 'delph': if (me.photos.length <= 3) { toast('Keep at least 3 photos on your profile.'); break; } readEditForm(); me.photos.splice(+b.dataset.i, 1); saveMe(); closeSheet(); editSheet(); toast('Photo deleted'); break; case 'mainph': { var mi = +b.dataset.i; if (mi > 0 && mi < me.photos.length) { var mu = me.photos.splice(mi, 1)[0]; me.photos.unshift(mu); saveMe(); } readEditForm(); closeSheet(); editSheet(); toast('Main photo updated'); break; }
       case 'terms': if (CFG.termsUrl) { window.open(CFG.termsUrl, '_blank', 'noopener'); break; } sheet('<h3>Terms of use</h3><div class="box"><p>Hamdam is only for people 18 and older. Be respectful, give genuine details, and never ask for or send money. Bad behaviour can get your account closed.</p></div><button class="btn block" style="margin-top:12px" data-act="closesheet">Got it</button>'); break;
