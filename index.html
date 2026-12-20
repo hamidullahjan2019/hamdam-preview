@@ -2397,20 +2397,21 @@ html,body{overflow-x:hidden!important}
   }
   /* ---------- real voice recording ---------- */
   var rec = null, recChunks = [], recStart = 0, recTimer = null, recTick = null;
-  function recBar(show, sec) { var rb = document.getElementById('recbar'); if (!rb) return; rb.innerHTML = show ? '<div class="recbar"><span class="recdot"></span><span>Recording… ' + pd(Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2)) + '</span><button type="button" data-act="recstop">Stop</button></div>' : ''; }
-  function stopRec() { if (recTick) { clearInterval(recTick); recTick = null; } if (recTimer) { clearInterval(recTimer); recTimer = null; } if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} } }
+  var recDiscard = false;
+  function recBar(show, sec) { var rb = document.getElementById('recbar'); if (!rb) return; rb.innerHTML = show ? '<div class="recbar"><span class="recdot"></span><span>Recording… ' + pd(Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2)) + '</span><button type="button" data-act="reccancel" style="background:transparent;color:var(--muted);border:1px solid var(--line)">Cancel</button><button type="button" data-act="recstop">Send \u27A4</button></div>' : ''; }
+  function stopRec() { if (recTick) { clearInterval(recTick); recTick = null; } if (recTimer) { clearInterval(recTimer); recTimer = null; } if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) { rec = null; recBar(false); } } else { rec = null; recBar(false); } }
   function toggleRec() {
     if (rec) { stopRec(); return; }
     if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('This browser does not support voice recording'); return; }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
-      recChunks = []; recStart = Date.now();
+      recChunks = []; recStart = Date.now(); recDiscard = false;
       rec = new MediaRecorder(st);
       rec.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
       rec.onstop = function () {
         st.getTracks().forEach(function (tr) { tr.stop(); });
         var dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
         var recFallback = (rec && rec.mimeType) || 'audio/webm';
-        audioBlobFromChunks(recChunks, recFallback).then(function (blob) {
+        if (!recDiscard) audioBlobFromChunks(recChunks, recFallback).then(function (blob) {
           var r = new FileReader();
           r.onload = function () { sendMediaMsg({ f: 'me', audio: r.result, dur: dur, t: Date.now() }); };
           r.readAsDataURL(blob);
@@ -2419,8 +2420,8 @@ html,body{overflow-x:hidden!important}
       };
       rec.start(); recBar(true, 0);
       if (!API.local && API.recording) { API.recording(S.chat).catch(function () {}); recTick = setInterval(function () { if (API.recording) API.recording(S.chat).catch(function () {}); }, 3000); }
-      recTimer = setInterval(function () { recBar(true, Math.floor((Date.now() - recStart) / 1000)); }, 1000);
-      toast('Recording started — tap the mic again to stop');
+      recTimer = setInterval(function () { var _s = Math.floor((Date.now() - recStart) / 1000); recBar(true, _s); if (_s >= 60) stopRec(); }, 1000);
+      toast('Recording — tap Send to send the voice message');
     }).catch(function () { toast('Could not access the microphone'); });
   }
   /* ---------- voice intro recording (own profile only, max 30 s) ----------
@@ -3349,6 +3350,7 @@ html,body{overflow-x:hidden!important}
       case 'retrymsg': { var rc = S.chat, rm = S.matches[rc], rx = null; if (!rm) break; rm.msgs.forEach(function (x) { if (x.cid === b.dataset.cid) rx = x; }); if (!rx || !rx.failed) break; rx.failed = false; rx.pending = true; msgsRender(); if ((rx.img && String(rx.img).indexOf('data:') === 0) || (rx.audio && String(rx.audio).indexOf('data:') === 0)) { var up = rx.img ? (API.chatPhoto || API.media)(rx.img) : (API.chatAudio || API.media)(rx.audio); up.then(function (url) { if (rx.img) rx.img = url; else rx.audio = url; var rb2 = rx.img ? { img: url, cid: rx.cid } : { audio: url, dur: rx.dur, cid: rx.cid }; return API.send(rc, rb2); }).then(function (r) { rx.pending = false; if (r && r.t) rx.t = r.t; if (r && r.held) rm.msgs.push({ f: 'them', text: r.held.text, t: r.held.t || Date.now() }); if (S.chat === rc) msgsRender(); else saveS(); }).catch(function (e) { failSend(rm, rx, rc, e); }); break; } var rb = rx.img ? { img: rx.img, cid: rx.cid } : rx.audio ? { audio: rx.audio, dur: rx.dur, cid: rx.cid } : { text: rx.text, cid: rx.cid }; API.send(rc, rb).then(function (r) { rx.pending = false; if (r && r.t) rx.t = r.t; if (r && r.held) rm.msgs.push({ f: 'them', text: r.held.text, t: r.held.t || Date.now() }); if (S.chat === rc) msgsRender(); else saveS(); }).catch(function (e) { failSend(rm, rx, rc, e); }); break; }
       case 'voice': toggleRec(); break;
       case 'recstop': stopRec(); break;
+      case 'reccancel': recDiscard = true; stopRec(); toast('Voice message cancelled'); break;
       case 'reportmenu': reportSheet(id || S.chat); break;
       case 'report': API.report(id, b.textContent.trim()).then(function () { toast('Thank you. We will review it.'); }).catch(function (e) { toast(errText(e)); }); closeSheet(); break;
       case 'sendproblem': { var pt = document.getElementById('probtext'), pc = document.getElementById('probcat'); var tv = pt ? pt.value.trim() : ''; if (!tv) { toast('Please describe the problem first.'); break; } API.reportProblem(tv, pc ? pc.value : 'other').then(function () { closeSheet(); toast('Thank you. We will look into it.'); }).catch(function (e) { toast(errText(e)); }); break; }
