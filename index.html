@@ -1498,8 +1498,9 @@ html,body{overflow-x:hidden!important}
         var name = (prefix || 'voiceintro-') + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;
         var base = String(cfg.supabaseUrl).replace(/\/$/, '');
         var bucket = cfg.voiceBucket || 'hamdam-voice';
+        var _sig = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(12000) : undefined;
         return fetch(base + '/storage/v1/object/' + bucket + '/' + name, {
-          method: 'PUT', headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'Content-Type': blob.type }, body: blob
+          method: 'PUT', headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'Content-Type': blob.type }, body: blob, signal: _sig
         }).then(function (r) {
           if (!r.ok) throw new Error('storage_upload_failed');
           return base + '/storage/v1/object/public/' + bucket + '/' + name;
@@ -2362,7 +2363,7 @@ html,body{overflow-x:hidden!important}
       if (x.imgLost) h += '<div class="bub ' + x.f + '">📷 Photo — not saved (storage full)<small>' + hh + tk + '</small></div>';
       else if (x.audioLost) h += '<div class="bub ' + x.f + '">🎙 Voice message — not saved (storage full)<small>' + hh + tk + '</small></div>';
       else if (x.img) h += '<div class="bub img ' + x.f + '"' + (x.f === 'me' && me.blur ? ' data-act="reveal"' : '') + '><img src="' + x.img + '" alt="Photo"' + (x.f === 'me' && me.blur ? ' class="blurred"' : '') + '><small>' + (x.f === 'me' && me.blur ? '<span class="blurcap">Blurred — tap to see · </span>' : '') + hh + tk + '</small></div>';
-      else if (x.audio) h += '<div class="bub ' + x.f + '"><audio controls src="' + x.audio + '" preload="metadata"></audio><small>' + hh + (x.dur ? ' · ' + pd(Math.floor(x.dur / 60) + ':' + ('0' + Math.floor(x.dur % 60)).slice(-2)) : '') + tk + '</small></div>';
+      else if (x.audio) h += '<div class="bub ' + x.f + '"' + (x.failed ? ' data-act="retrymsg" data-cid="' + esc(x.cid || '') + '" style="opacity:.65;cursor:pointer" title="Tap to retry"' : '') + '><audio controls src="' + x.audio + '" preload="metadata"></audio><small>' + hh + (x.dur ? ' · ' + pd(Math.floor(x.dur / 60) + ':' + ('0' + Math.floor(x.dur % 60)).slice(-2)) : '') + tk + (x.failed ? ' \u00b7 <span style="color:#d93025">Not sent — tap to retry</span>' : x.pending ? ' \u00b7 Sending…' : '') + '</small></div>';
       else if (x.voice) h += '<div class="bub ' + x.f + '"><div class="voice">' + ic('mic') + '<span class="wave">' + [8, 14, 20, 12, 18, 9, 16, 22, 11, 15, 8].map(function (v) { return '<i style="height:' + v + 'px"></i>'; }).join('') + '</span><span>' + pd('0:08') + '</span></div><small>' + hh + '</small></div>';
       else h += '<div class="bub ' + x.f + '"' + (x.failed ? ' data-act="retrymsg" data-cid="' + esc(x.cid || '') + '" style="opacity:.65;cursor:pointer" title="Tap to retry"' : '') + '>' + esc(x.text) + '<small>' + hh + tk + (x.failed ? ' \u00b7 <span style="color:#d93025">Not sent — tap to retry</span>' : '') + '</small></div>';
     });
@@ -2407,26 +2408,43 @@ html,body{overflow-x:hidden!important}
   var rec = null, recChunks = [], recStart = 0, recTimer = null, recTick = null;
   var recDiscard = false;
   function recBar(show, sec) { var rb = document.getElementById('recbar'); if (!rb) return; rb.innerHTML = show ? '<div class="recbar"><span class="recdot"></span><span>Recording… ' + pd(Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2)) + '</span><button type="button" data-act="reccancel" style="background:transparent;color:var(--muted);border:1px solid var(--line)">Cancel</button><button type="button" data-act="recstop">Send \u27A4</button></div>' : ''; }
-  function stopRec() { if (recTick) { clearInterval(recTick); recTick = null; } if (recTimer) { clearInterval(recTimer); recTimer = null; } if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) { rec = null; recBar(false); } } else { rec = null; recBar(false); } }
+  var recStream = null, recFinished = false;
+  function finishRec() {
+    if (recFinished) return; recFinished = true;
+    if (recStream) recStream.getTracks().forEach(function (tr) { tr.stop(); });
+    var dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+    var recFallback = (rec && rec.mimeType) || 'audio/webm';
+    var chunks = recChunks;
+    rec = null; recStream = null;
+    if (recTick) { clearInterval(recTick); recTick = null; }
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+    recBar(false);
+    if (recDiscard) return;
+    if (!chunks.length) { toast('Voice message was empty — try again'); return; }
+    toast('Sending voice message…');
+    audioBlobFromChunks(chunks, recFallback).then(function (blob) {
+      var r = new FileReader();
+      r.onload = function () { sendMediaMsg({ f: 'me', audio: r.result, dur: dur, t: Date.now() }); };
+      r.onerror = function () { toast('Could not send the voice message — try again'); };
+      r.readAsDataURL(blob);
+    }).catch(function () { toast('Could not send the voice message — try again'); });
+  }
+  function stopRec() {
+    if (recTick) { clearInterval(recTick); recTick = null; }
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+    if (!rec) { recBar(false); return; }
+    if (rec.state !== 'inactive') { try { rec.stop(); } catch (e) { finishRec(); return; } }
+    setTimeout(finishRec, 2500); // watchdog: onstop normally wins this race
+  }
   function toggleRec() {
     if (rec) { stopRec(); return; }
     if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('This browser does not support voice recording'); return; }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
-      recChunks = []; recStart = Date.now(); recDiscard = false;
+      recChunks = []; recStart = Date.now(); recDiscard = false; recFinished = false; recStream = st;
       rec = new MediaRecorder(st);
       rec.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
-      rec.onstop = function () {
-        st.getTracks().forEach(function (tr) { tr.stop(); });
-        var dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
-        var recFallback = (rec && rec.mimeType) || 'audio/webm';
-        if (!recDiscard) audioBlobFromChunks(recChunks, recFallback).then(function (blob) {
-          var r = new FileReader();
-          r.onload = function () { sendMediaMsg({ f: 'me', audio: r.result, dur: dur, t: Date.now() }); };
-          r.readAsDataURL(blob);
-        });
-        rec = null; if (recTick) { clearInterval(recTick); recTick = null; } if (recTimer) { clearInterval(recTimer); recTimer = null; } recBar(false);
-      };
-      rec.start(); recBar(true, 0);
+      rec.onstop = finishRec;
+      rec.start(250); recBar(true, 0);
       if (!API.local && API.recording) { API.recording(S.chat).catch(function () {}); recTick = setInterval(function () { if (API.recording) API.recording(S.chat).catch(function () {}); }, 3000); }
       recTimer = setInterval(function () { var _s = Math.floor((Date.now() - recStart) / 1000); recBar(true, _s); if (_s >= 60) stopRec(); }, 1000);
       toast('Recording — tap Send to send the voice message');
