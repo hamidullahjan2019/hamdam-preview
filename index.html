@@ -1577,7 +1577,7 @@ html,body{overflow-x:hidden!important}
       uploadVideoToStorage: uploadVideoToStorage,
       media: function (dataUrl) { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); },
       voiceIntroUpload: function (dataUrl) { return uploadAudioToStorage(dataUrl).catch(function () { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); }); },
-      chatAudio: function (dataUrl) { return uploadAudioToStorage(dataUrl, 'voicemsg-').catch(function () { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); }); },
+      chatAudio: function (dataUrl) { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }).catch(function () { return uploadAudioToStorage(dataUrl, 'voicemsg-'); }); },
       voiceIntro: function (url, dur) { return req('POST', '/voice-intro', { url: url, dur: dur }); },
       chatPhoto: function (dataUrl) { return uploadToStorage(dataUrl, 'chat').catch(function () { return req('POST', '/media', { dataUrl: dataUrl, kind: 'chat' }).then(function (r) { return r.url; }); }); },
       send: function (id, body) { var b = {}; for (var k in body) b[k] = body[k]; b.to = id; return req('POST', '/messages', b).then(function (r) { var out = r.msg || {}; if (r && r.held) out.held = r.held; return out; }); },
@@ -2376,7 +2376,7 @@ html,body{overflow-x:hidden!important}
     ice.innerHTML = (mine || wfHold) ? '' : ICE.map(function (t) { return '<button type="button" data-act="ice" data-t="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
   }
   var RISK = /(\+?\d[\d\s\-]{7,}\d)|whatsapp|https?:\/\/|www\./i;
-  function failSend(m, msg, cid, e) { msg.failed = true; msg.pending = false; if (S.chat === cid) msgsRender(); else saveS(); toast(errText(e)); }
+  function failSend(m, msg, cid, e) { msg.failed = true; msg.pending = false; if (S.chat === cid) msgsRender(); else saveS(); toast('Not sent: ' + errText(e) + ((e && e.code) ? ' (' + e.code + ')' : '')); }
   function sendMsg(text, force) {
     text = (text || '').trim(); if (!text) return;
     var m = S.matches[S.chat], p = byId(S.chat), w = document.getElementById('cwarn');
@@ -2394,7 +2394,7 @@ html,body{overflow-x:hidden!important}
       .catch(function (e) { failSend(m, msg, cid, e); });
   }
   function sendMediaMsg(msg) {
-    var cid = S.chat, m = S.matches[cid]; if (!m) return;
+    var cid = S.chat, m = S.matches[cid]; if (!m) { toast('Chat is not open — open the chat and try again'); return; }
     msg.cid = msg.cid || 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); msg.pending = true; msg.failed = false; m.msgs.push(msg); msgsRender();
     var raw = msg.img || msg.audio;
     var up = msg.img ? (API.chatPhoto || API.media)(raw) : (API.chatAudio || API.media)(raw);
@@ -2420,7 +2420,7 @@ html,body{overflow-x:hidden!important}
     if (recTimer) { clearInterval(recTimer); recTimer = null; }
     recBar(false);
     if (recDiscard) return;
-    if (!chunks.length) { toast('Voice message was empty — try again'); return; }
+    if (!chunks.length) { toast('Voice message was empty — hold and speak, then tap Send'); return; }
     toast('Sending voice message…');
     audioBlobFromChunks(chunks, recFallback).then(function (blob) {
       var r = new FileReader();
