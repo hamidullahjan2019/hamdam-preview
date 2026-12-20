@@ -2339,7 +2339,7 @@ html,body{overflow-x:hidden!important}
     var wfHold = (me.g === 'm' && p.g === 'f' && p.womenFirst && !m.msgs.some(function (x) { return x.f === 'them'; }));
     var l = document.createElement('div'); l.className = 'layer'; l.setAttribute('role', 'dialog'); l.setAttribute('aria-label', 'Chat with ' + p.name);
     l.innerHTML = '<div class="chead"><button class="icon-btn" data-act="chatclose" aria-label="Back">' + ic('back', 'flip') + '</button><div class="ph">' + photo(p) + '</div><div class="nm">' + esc(p.name) + (p.ver ? ' <span class="vbadge" style="display:inline-grid">' + ic('check') + '</span>' : '') + '<small>' + activeLbl(p) + '</small></div>' +
-      (API.features.calls ? '<button class="icon-btn" data-act="call" data-k="voice" data-id="' + id + '" aria-label="Voice call">' + ic('phone') + '</button><button class="icon-btn" data-act="call" data-k="video" data-id="' + id + '" aria-label="Video call">\u{1F4F9}</button>' : '') +
+      (API.features.calls ? '<button class="icon-btn" data-act="call" data-k="voice" data-id="' + id + '" aria-label="Voice call">' + ic('phone') + '</button><button class="icon-btn" data-act="call" data-k="video" data-id="' + id + '" aria-label="Video call">' + ic('video') + '</button>' : '') +
       '<button class="icon-btn" data-act="reportmenu" data-id="' + id + '" aria-label="More">' + ic('dots') + '</button></div>' +
       '<div class="banner" id="cban">' + ic('shield') + '<div>For your safety: do not share your personal number, address or money. Report suspicious behaviour.</div></div>' +
       '<div class="msgs" id="msgs" aria-live="polite"></div><div id="cwarn"></div>' +
