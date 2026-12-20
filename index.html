@@ -1265,6 +1265,13 @@ html,body{overflow-x:hidden!important}
 #app .top .icon-btn{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;flex:0 0 auto!important}
 #app .top .icon-btn svg{width:19px!important;height:19px!important}
 @media (max-width:380px){#app .topname{font-size:21px!important}#app .top .logo svg{width:30px!important;height:30px!important}#app .top .icon-btn{width:33px!important;height:33px!important;min-width:33px!important}#app .top{padding:10px 8px 4px!important;gap:4px!important}#app .top>div:last-child{gap:4px!important}}
+/* ===== CHAT ABOVE BOTTOM NAV (Hamid screenshot 2026-12-20) =====
+   .tabs had z-index:50 and .layer (chat/profile overlay) z-index:30, so the
+   floating bottom nav covered the chat composer and recording bar.
+   Layer sits above tabs (50), below sheet (55), match/photo viewer (60). */
+#app .layer{z-index:52!important}
+#app .layer .compose{padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))!important;background:var(--surface)!important;border-top:1px solid var(--line)!important}
+#app .layer #recbar,#app .layer .ice{padding:0 10px!important}
 </style>
 <script>
 (function () {
