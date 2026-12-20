@@ -3596,4 +3596,4 @@ html,body{overflow-x:hidden!important}
 })();
 </script>
 
-<script>if("serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}}</script></body></html>
+<script>window.HAMDAM_BUILD="202612202158";(function(){function chk(){fetch(location.pathname+"?buildcheck="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/HAMDAM_BUILD="([0-9]+)"/);if(m&&m[1]!==window.HAMDAM_BUILD)location.reload();}).catch(function(){});}setInterval(chk,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script><script>if("serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}}</script></body></html>
